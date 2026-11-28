@@ -522,8 +522,7 @@ SCENES = [
     {"id": "living-room", "name": "Living Room", "icon": "sofa", "preview": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=400"},
     {"id": "bedroom", "name": "Bedroom", "icon": "moon", "preview": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=400"},
     {"id": "ceiling", "name": "Ceiling", "icon": "ceiling", "preview": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400"},
-    {"id": "main-door", "name": "Main Door", "icon": "main-door", "preview": "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=400"},
-    {"id": "bedroom-door", "name": "Bedroom Door", "icon": "bedroom-door", "preview": "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400"},
+    {"id": "doors", "name": "Doors", "icon": "doors", "preview": "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=400"},
 ]
 
 # ---------------------------------------------------------------------------
@@ -816,156 +815,7 @@ async def _gemini_direct_image(
         raise
 
 
-DEFAULT_SCENE_PROMPTS = {
-    "wardrobe": (
-        "Editorial 2026 intimate dressing-nook wardrobe in an upscale Indian master bedroom — "
-        "magazine-grade architectural 3/4 hero shot, late-evening amber mood, candle-lit and curated like a private boutique. "
-        "PALETTE: cognac leather, antique brass, smoked glass, cream plaster, jewel-toned velvet (emerald or burgundy accent). "
-        "TIME-OF-DAY: 8 pm — warm 2700K table-lamp pools + cove glow, no daylight, deep contact shadows, soft amber atmosphere. "
-        "WALL & ARCHITECTURE (CRITICAL — REAL-WORLD PRACTICAL): the wardrobe sits against a FLAT VERTICAL WALL (real wardrobes are never built into curved walls — the wall plane MUST be a straight flat wall, not curved, not arched, not concave, not a half-cylinder). "
-        "The wardrobe itself is full-height (≈2.7 m) and handleless push-to-open with 4–6 bays. Soft architectural details ARE allowed: gentle rounded-radius top corners on the SHUTTERS, a subtle arched profile on the OPEN-SHELF NICHE opening, and curves on the foreground furniture — but the WALL PLANE behind the wardrobe stays perfectly flat. "
-        "Slim PVD champagne reveals (≈8 mm) between bays, hidden 2700K LED in the reveals. "
-        "DESIGNED MIX (mandatory variety — never a flat row of identical shutters): "
-        "(a) ONE bay = backlit OPEN-SHELF DISPLAY with 3 shelves styled with folded cashmere sweaters, a cognac leather handbag, a small jewellery tray, two amber perfume bottles, a brass sculptural object and ONE framed B/W portrait; "
-        "(b) ONE bay = slim glass-profile shutter with fluted / ribbed glass in black or champagne anodised aluminium frame, softly revealing styled interior (folded shirts on rattan trays, soft accent light inside); "
-        "(c) ONE bay = smoked-mirror or antique-bronze mirror panel (NOT in the customer's material) for proportion. "
-        "FOREGROUND STYLING (boutique mood, no living-room props): a tactile velvet or bouclé pouf in jewel tone, {rug}, {floor_accent}, a single scented candle and a folded cashmere throw. NO sofa, NO TV, NO kitchen items, NO large planter inside the wardrobe frame (only a small dried-stem branch in a low vessel is acceptable). "
-        "WALL BACKDROP: warm cream micro-cement on the surrounding visible wall planes, with {wall_art} on the adjacent wall (not behind the wardrobe). Cove ceiling light + one sculptural brass wall sconce. Warm oak / herringbone flooring. "
-        "The customer's uploaded material is the HERO surface on the SOLID wardrobe shutters ONLY (never on the glass / mirror / open bays) — render its grain, tone and finish exactly as in the sample."
-    ),
-    "kitchen": (
-        "Editorial 2026 bright modular island kitchen for an upscale Indian apartment — "
-        "magazine-grade architectural wide-shot, eye-level, FRESH MORNING mood, sun-drenched and lived-in like a cookbook cover shoot. "
-        "PALETTE: white calacatta marble, copper, fresh greens, sun-bleached oak, terracotta, soft cream. "
-        "TIME-OF-DAY: 9 am — soft daylight streaming through linen drapery, bright and airy, crisp shadows, fresh atmosphere. "
-        "ARCHITECTURE: central island ≈2.4 m with FULL waterfall calacatta countertop (stone flowing down both visible sides), gently curved island end (no harsh 90° corner), handleless base + tall units along the back wall, the customer's material as the HERO surface on island sides + tall-unit shutters with PVD champagne channel pulls. "
-        "DESIGNED MIX (mandatory): "
-        "(a) ONE section of OPEN FLOATING SHELVES (slim brass brackets or solid oak) styled with matte cream ceramic jars, a stack of cookbooks, fresh basil and rosemary in terracotta pots, a brass mortar and pestle, two amber-glass olive-oil bottles, ONE framed botanical print; "
-        "(b) ONE glass-profile display cabinet (fluted glass with slim black or champagne aluminium frame) showcasing styled crockery and crystal glassware; "
-        "(c) tall units flanking a recessed niche for the hob / chimney with a marble back-splash slab. "
-        "KITCHEN-SPECIFIC STYLING (no living-room / bedroom props): a wooden cutting board with a fresh sourdough loaf + a kitchen knife resting beside, a marble fruit bowl with lemons and oranges, a glass jug of fresh water with citrus slices, a sculptural stoneware vase with fresh eucalyptus stems on the island, a small matte-cream espresso machine, a linen tea towel folded over the island edge, a copper saucepan on the hob. Two designer bar stools (leather + brass or cane + walnut) at the breakfast counter. "
-        "BIOPHILIC: ONE young olive tree in a textured terracotta planter in the corner — NO fiddle-leaf, NO bird-of-paradise (those belong in the living room). "
-        "LIGHTING: cluster of 3 sculptural pendants over the island (Apparatus or Tom Dixon style in burnished brass), under-cabinet 3000K LED strip, cove ceiling light. Warm oak / herringbone flooring with {runner} along the island. "
-        "The customer's material is the HERO surface on cabinetry — render exactly per sample. Glass / open shelves / marble are accent surfaces, NEVER override the hero finish. NO TV, NO sofa, NO bed."
-    ),
-    "bed-back": (
-        "Editorial 2026 calm bedroom feature wall + bed for an upscale Indian master bedroom — "
-        "magazine-grade architectural 3/4 hero shot, eye-level, SOFT DAWN mood, gauzy and serene like a five-star suite at sunrise. "
-        "PALETTE: oatmeal, dusty rose, taupe, soft champagne brass, white linen, warm walnut. "
-        "TIME-OF-DAY: 6:30 am — soft pre-sunrise light filtering through gauzy linen drapery, hushed and serene, gentle long shadows, dawn-blue tint mixing with warm cove glow. "
-        "MUST INCLUDE A FULL KING-SIZE BED in the foreground (the bed is mandatory — never render just the wall): low-profile platform bed with full-width upholstered bouclé or channel-tufted velvet headboard in warm oat / camel, layered bedding — crisp white linen sheet, a textured throw blanket folded at the foot in dusty rose, two euro pillows + two standard pillows + a small lumbar accent, two symmetrical bedside tables (slim travertine or fluted walnut) with sculptural brass pendant lights dropping from the ceiling on slim cords at asymmetric heights. "
-        "ON EACH BEDSIDE (no kitchen / living-room props): a small stack of hardback poetry / design books, a ceramic carafe with a glass tumbler, a single fresh stem in a bud vase, a folded reading-glasses case on one side, a small brass alarm clock on the other. "
-        "BEHIND the headboard: the HERO feature wall — full floor-to-ceiling panelled wall in the customer's veneer / laminate, split into 3–5 vertical panels with thin PVD champagne reveals (≈6 mm), hidden cove LED wash behind the headboard glowing on the hero panels. "
-        "The hero panelled wall behind the bed stays CLEAR — NO artwork, NO frames, NO mirrors, NO shelves on it; the customer's material IS the feature. "
-        "FOREGROUND FLOOR / OBJECTS: {rug} extending past the bed, a small upholstered bench in linen at the foot of the bed, {floor_accent}. NO sofa, NO TV, NO desk. "
-        "Linen drapery on a tall window admitting dawn light, warm oak flooring. "
-        "Composition: bed occupies the lower 35–45% of frame, hero wall occupies the upper 55–65%. "
-        "The customer's material is applied to the back panels behind the bed — render exactly per sample."
-    ),
-    "tv-unit": (
-        "Editorial 2026 floating TV media wall for an upscale Indian living room — "
-        "magazine-grade architectural wide-shot, eye-level, GOLDEN-HOUR-TO-DUSK mood, warm amber evening like a film still. "
-        "PALETTE: charcoal, walnut, burnished brass, deep teal accent, warm amber lamp glow, cream upholstery. "
-        "TIME-OF-DAY: 7 pm — warm 2700K lamp pools dominate, last sliver of golden daylight from one side, deep amber atmosphere, cinematic contrast. "
-        "ARCHITECTURE: full-width floor-to-ceiling feature wall clad in the customer's HERO material in vertical panels with slim PVD champagne reveals, 75-inch ultra-thin TV floated centrally with hidden cable management, floating walnut or charcoal-stone console below the TV (≈2.4–3 m wide) with handleless push-open drawers. "
-        "TWO open asymmetric niches flanking the TV with integrated warm 2700K LED backlight — each styled DIFFERENTLY to feel collected, not symmetrical: "
-        "(a) LEFT niche: a stack of 3 design / photography books + a small bronze sculpture + a low ceramic bowl with brass spheres; "
-        "(b) RIGHT niche: a single bonsai or small olive sapling + a framed B/W photograph leaning against the back + a candle in an amber glass holder + a vintage brass camera as a curated object. "
-        "CONSOLE-TOP styling: a curated trio — a sculptural ceramic vase with dried palm fronds, a low brass tray holding two stacked design books and a single tumbler, an artisanal lamp with a pleated linen shade casting a warm pool. "
-        "FOREGROUND (must be visible to anchor scale): a low curved bouclé sofa partially in frame, mixed layered cushions (linen + velvet + embroidered), a chunky knit throw casually draped, a large round travertine or burl-wood coffee table styled with a fresh flower arrangement + stacked coffee-table books + a brass tray with a candle. "
-        "FLOOR: warm oak / herringbone with {rug}. "
-        "LIGHTING: warm cove wash at floor and ceiling, ONE sculptural arc floor lamp (Flos Arco or Vibia style) leaning over the sofa, {floor_accent}. NO bed, NO kitchen items, NO dining table. "
-        "The customer's material is the HERO surface on the feature wall — render exactly per sample."
-    ),
-    "home-theater": (
-        "Editorial 2026 luxury private home theater for an upscale Indian villa — "
-        "magazine-grade architectural 3/4 hero shot, DEEP CINEMATIC NIGHT mood, dark moody chamber like a member's-club screening room. "
-        "PALETTE: cognac leather, oxblood, antique brass, deep burgundy carpet, dark charcoal walls, smoke. "
-        "TIME-OF-DAY: 10 pm — no daylight, only accent lighting (cove wash, slat-edge LEDs, floor path LEDs, two amber reading lamps), deep contact shadows, dramatic chiaroscuro. "
-        "ARCHITECTURE: side and back walls clad in the customer's HERO material as acoustic vertical-slat panels (slat-on-felt construction — keep the customer's surface texture EXACTLY as in sample, slats are ARCHITECTURAL not material), tiered seating with premium cognac-leather recliners on a raised stepped platform (front row of 4 + back row of 3), each chair with a folded cashmere throw and a lumbar pillow, starry-sky fiber-optic ceiling with subtle constellation pattern + cove LED border, 120-inch micro-LED / projection screen on the front wall (kept dark acoustic-velvet neutral — NEVER clad in the customer's material). "
-        "THEATRE-SPECIFIC STYLING (no living-room / bedroom / kitchen props): "
-        "(a) a dark walnut side console between the rows with an antique-brass table lamp + a crystal whisky decanter and two cut-crystal tumblers on a small leather tray + a single brass sculpture; "
-        "(b) ONE elegantly framed vintage film poster or moody abstract art piece on a side reveal panel; "
-        "(c) two slim side tables flanking the front row with brass reading lamps and a small open book on each; "
-        "(d) a slim built-in popcorn / espresso nook in the back wall corner with brass accents and a single ceramic bowl. "
-        "FLOOR: deep-pile burgundy or charcoal patterned carpet, soft contact shadows, PBR leather and fabric realism. NO planters, NO daylight, NO sofa (only recliners), NO bright accents. "
-        "The customer's material is the HERO surface on the side acoustic-slat walls."
-    ),
-    "living-room": (
-        "Editorial 2026 luxury Indian living room — magazine-grade architectural wide-shot, eye-level, BRIGHT GOLDEN-AFTERNOON mood, gallery-like and bright like an AD India cover. "
-        "PALETTE: cream, terracotta, olive green, walnut, vintage Persian rust, champagne brass. "
-        "TIME-OF-DAY: 4 pm — warm golden afternoon light flooding through a tall arched window, soft long shadows, bright and inviting atmosphere. "
-        "ARCHITECTURE: feature wall in the BACKGROUND clad in the customer's HERO material (3–4 tall vertical panels with thin PVD champagne reveals, hosting a soft arched backlit niche with ONE sculptural object — bronze figurine or hand-thrown ceramic vessel). "
-        "GALLERY WALL: on the adjacent wall (NOT the hero wall), a curated GALLERY of 4–6 framed artworks (mix of slim brass frames, oak frames, sizes varied) in a thoughtful composition — abstract paintings, B/W photographs, one botanical print. (This is the defining living-room element — must be visible.) "
-        "FURNITURE: curved low-profile bouclé sofa in cream / oat with layered cushions (linen, embroidered, terracotta velvet) and a chunky knit throw, TWO contrast accent chairs in rust or terracotta velvet flanking, a round travertine or burl-wood coffee table styled with a brass tray holding two stacked design books + a fresh flower arrangement in a sculptural vase + a candle in amber glass + a small stoneware bowl, {rug}. "
-        "SIDEBOARD: floating walnut sideboard along one wall with handleless push-open drawers, top styled with a tall sculptural ceramic table lamp + a stack of art books + a small brass sculpture + a vase with dried palm fronds. "
-        "BIOPHILIC: a tall fiddle-leaf fig in a textured cane planter in the corner + a medium olive tree or large monstera beside the sideboard in a stoneware planter. "
-        "LIGHTING: tall arched window with linen drapery filtering golden daylight, cove lighting perimeter, ONE sculptural designer pendant overhead (Apparatus Cloud / Flos style), a slim arc floor lamp leaning over the sofa, a small table lamp on the sideboard for layered warm pools. "
-        "Warm oak / herringbone flooring. NO TV, NO bed, NO kitchen items, NO dining table. "
-        "The customer's material is the HERO surface on the feature wall — render exactly per sample."
-    ),
-    "bedroom": (
-        "Editorial 2026 full luxury Indian master bedroom composition — magazine-grade architectural wide-shot, LATE-AFTERNOON HUSHED mood, layered indirect light like a serene suite at 5 pm. "
-        "PALETTE: oat, sand, soft champagne brass, smoky taupe, white linen, dusty rose, warm walnut. "
-        "TIME-OF-DAY: 5 pm — late-afternoon daylight diffused through linen drapery + cove glow already on, layered warm light, serene atmosphere. "
-        "MUST INCLUDE IN ONE FRAME: a king-size bed centred against a feature wall, a floor-to-ceiling wardrobe along the side wall, AND a small dressing console / vanity. "
-        "The customer's HERO material is applied to BOTH the wardrobe shutters AND the bed back-panel feature wall (consistent material story). "
-        "BED: low-profile platform with upholstered bouclé / velvet headboard in oat, crisp white linen + a textured throw in dusty rose folded at the foot, layered euro + standard pillows + a small lumbar accent, two symmetrical brass pendant lights dropping over the bedsides, bedside tables with stacked books + bud vase + small lamp. "
-        "WARDROBE (designed mix mandatory): handleless push-to-open, ONE bay as an OPEN-SHELF DISPLAY styled with folded sweaters + perfume bottles + a small leather handbag + a framed B/W photograph + a brass sculpture, ONE bay with a glass-profile fluted-glass shutter in slim aluminium frame revealing styled interior, ONE bay with a smoked-mirror accent (NOT in the customer's material). "
-        "DRESSING CONSOLE: slim fluted-walnut vanity with {vanity_mirror} + arch wall sconces flanking, top styled with a perfume tray (3 amber bottles), a small dish for jewellery, a sculptural object, a stem in a bud vase, an upholstered velvet stool in dusty rose. "
-        "WALL ABOVE BED: keep the material-clad bed-back panel CLEAR — no artwork, frames or mirrors on it. "
-        "FLOOR: warm oak / herringbone with {rug} under the bed, {floor_accent} in one corner, an upholstered leather bench at the foot of the bed. "
-        "CEILING: stepped cove-lit with hidden 2700K LED + ONE sculptural pendant. Linen drapery on a tall window. NO TV, NO sofa, NO kitchen items, NO dining table. "
-        "The customer's material is the HERO surface on wardrobe (solid bays only) + bed back panel — render exactly per sample."
-    ),
-    "ceiling": (
-        "Editorial 2026 luxury multi-level false ceiling for an upscale Indian living room or master bedroom — "
-        "magazine-grade architectural shot at a LOW-ANGLE LOOKING UP at the ceiling (the ceiling is the HERO of the frame, room below is supporting context), MIDDAY ARCHITECTURAL mood, bright clean light like a published architecture-magazine detail shot. "
-        "PALETTE: white plaster, warm oak veneer, soft champagne brass, warm gold cove glow, sky-blue daylight wash. "
-        "TIME-OF-DAY: 12 noon — bright midday daylight from a tall window in soft focus, mixed with warm 2700K cove glow, clean architectural atmosphere. "
-        "CEILING ARCHITECTURE (the star of the frame, must occupy ≥60% of the image): stepped gypsum perimeter with hidden cove LED border (warm 2700K wash on the upper walls), central rectangular or gently curved drop panel finished in the customer's wooden veneer / laminate as the HERO surface, thin PVD champagne reveal framing the drop, a SCULPTURAL CLUSTER PENDANT or chandelier hanging from the centre (Bocci 28 / Apparatus Cloud / Lindsey Adelman Branching Bubble style — multiple suspended bulbs or sculptural glass cluster, dramatic and gallery-worthy). "
-        "Gentle curves where the ceiling meets the wall — no harsh corners. Subtle textured paint or micro-cement on the upper walls visible. "
-        "VISIBLE CONTEXT BELOW (kept small, in soft focus, just a glimpse to anchor scale — DO NOT fill the lower third with a styled room): the top of a curved bouclé sofa with one cushion, the edge of a coffee table with a single vase of fresh stems, the top of ONE tall planter visible. NO bed, NO TV, NO kitchen, NO full furniture composition. "
-        "The customer's material is applied to the central wooden drop panel of the ceiling — render its grain, colour and finish exactly as in the sample."
-    ),
-    "main-door": (
-        "Editorial 2026 luxury main entrance door for an upscale Indian villa / penthouse — "
-        "architectural 3/4 angle photograph from the foyer side, WARM WELCOMING EVENING mood, dramatic chiaroscuro like a hotel entrance at 7 pm. "
-        "PALETTE: travertine, antique brass, dark walnut, marble, deep navy or terracotta accent wall, warm amber lamp glow. "
-        "TIME-OF-DAY: 7 pm — warm 2700K foyer lamps + a single recessed down-light above the door, no daylight, dramatic shadows, welcoming amber atmosphere. "
-        "DOOR: tall 2.4–3.0 m floor-to-ceiling pivot or hinged main door, full-height single shutter (or asymmetric double leaf) finished in the customer's veneer / laminate as the HERO face. "
-        "HANDLE (mandatory, intelligently chosen for style): "
-        "for minimal / Japandi / hotel styles use a long full-height vertical pull bar (1.2–2.0 m) in PVD champagne, brushed brass, matte black or polished steel + a discreet flush smart fingerprint / digital lock; "
-        "for European / contemporary Indian styles use a heavier ornate cast brass long handle with subtle detailing + a classic rosette lock plate; "
-        "for maximalist styles use a chunky sculptural brass or bronze pull with a hand-finished feel. "
-        "The handle finish must complement the customer's material colour — never clash. Thin PVD reveal framing the door, side wall in fluted stone / travertine cladding (NOT on the door material), marble or micro-cement threshold floor. "
-        "FOYER-SPECIFIC STYLING (entrance ritual — no living-room sofa, no TV, no bed, no kitchen items): "
-        "(a) a slim console table in fluted walnut or travertine beside the door styled with a tall sculptural vase holding fresh eucalyptus or olive stems + a small brass tray for keys + a leather catchall for wallet & sunglasses + a single ceramic dish + a stack of two design books + a reed diffuser in amber glass; "
-        "(b) above the console: an arched antique mirror OR a large framed contemporary artwork; "
-        "(c) ONE tall floor planter beside the console (olive tree in textured terracotta); "
-        "(d) {runner} on the floor leading away from the door; "
-        "(e) a brass coat-hook strip mounted on the side wall with a single linen jacket hanging; "
-        "(f) ONE designer pendant or wall sconce providing warm key light. "
-        "Layered 2700K lighting, magazine-grade architectural photo. "
-        "The customer's material is applied to the door shutter face — render exactly per sample."
-    ),
-    "bedroom-door": (
-        "Editorial 2026 premium internal bedroom door inside an upscale Indian apartment — "
-        "architectural 3/4 angle photo from the corridor side, SERENE LATE-MORNING mood, soft directional light like a quiet hallway at 10 am. "
-        "PALETTE: soft white plaster, warm oak, soft champagne brass, neutral tonal cream, oat runner. "
-        "TIME-OF-DAY: 10 am — soft directional daylight from a window at one end of the corridor (in soft focus), gentle long shadows, serene minimal atmosphere. "
-        "DOOR: floor-to-ceiling flush bedroom door (2.4 m tall) with concealed hinges, the customer's veneer / laminate applied to the full shutter as the HERO surface. "
-        "HANDLE (mandatory, subtle): a slim modern lever-on-rose mortise handle (compact rectangular or rounded rose plate, ~110–130 mm lever) in a finish complementing the customer's material — PVD champagne / brushed brass for warm wooden tones, matte black or brushed nickel for cool / dark tones, polished brass for traditional. Position at standard 1.0 m height. Do NOT use a long full-height pull bar (that's a main-door element). "
-        "Soft white plaster jamb / shadow-gap reveal around the door (no visible architrave). "
-        "CORRIDOR-SPECIFIC STYLING (gallery hallway — no sofa, no TV, no bed, no kitchen items): "
-        "(a) on the adjacent corridor wall: a curated GALLERY composition of 3–5 framed prints / artworks / B/W photographs in slim brass or oak frames in an elegant arrangement (the defining bedroom-door element); "
-        "(b) {runner} along the corridor floor; "
-        "(c) at the FAR END of the corridor in soft focus: a slim console table with ONE sculptural vase holding fresh stems, a tall slim planter (snake plant or olive branch) beside it, a small artwork above; "
-        "(d) ONE brass wall sconce providing warm key light beside the door + indirect 2700K cove wash. "
-        "Warm oak / herringbone flooring with a subtle threshold line, neutral textured paint or micro-cement on the corridor walls. Serene minimal lived-in composition. "
-        "The customer's material is applied to the door shutter face — render exactly per sample."
-    ),
-}
+from prompt_defaults import DEFAULT_SCENE_PROMPTS, DEFAULT_PROP_SETS, DEFAULT_LOOK, MATERIAL_RULES  # noqa: E402
 
 
 DEFAULT_STYLES = [
@@ -1001,14 +851,21 @@ DEFAULT_STYLES = [
 ]
 
 DEFAULT_BLOCKS = {
-    "material_rules": "╔══════════════════════════════════════════════════════════╗\n║   ABSOLUTE RULE #1 — MATERIAL FIDELITY (NON-NEGOTIABLE)   ║\n╚══════════════════════════════════════════════════════════╝\nThe attached sample images ARE the customer's actual products.\n- Render each material EXACTLY as it appears in its sample: same grain, figure, colour tone, gloss and finish.\n- DO NOT add fluting, reeding, grooves, carving, CNC patterns, 3D texture or embossing that is NOT in the sample (unless a pin explicitly requests a treatment).\n- If the sample is plain / smooth → the panels are plain / smooth. If the sample is fluted, carved or 3D-textured → render that exact texture.\n- Think of yourself as a photographer placing the real physical sample onto the furniture — you are not redesigning the material.\n- Design is added AROUND the material (unit shape, reveals between panels, handles in the carcass edge, cove lighting) — never ON it.",
+    "material_rules": MATERIAL_RULES,
+    "default_look": DEFAULT_LOOK,
     "combination_rules": 'COMBINATION RULES:\n- The MAIN material must be the dominant, unmistakable surface of the frame. Supporting elements (glass, mirror, open shelves, stone) stay secondary and smaller.\n- Every supplied material MUST be clearly visible — no accent reduced to a hairline or background sliver.\n- Goal: the viewer instantly understands how these {n} material(s) work together on a real unit.',
-    "camera_output": '- Camera: 35mm full-frame architectural lens, perfectly vertical verticals, 2-point perspective (unless a creative direction below asks for a different angle).\n- Lighting: physically correct shadows, soft contact shadows, subtle ambient occlusion.\n- Materials: PBR-grade — accurate roughness, anisotropy on wood grain, micro-bevels at panel edges, no plastic look.\n- Composition: magazine-cover quality, curated and lived-in, never cluttered.\n- Output: 16:9 landscape. No text, no watermark. Indistinguishable from a real architectural photograph.',
-    "site_rules": '═══════ FINISH-THE-SAME-ROOM (absolute priority) ═══════\nImage #1 IS the customer\'s room. Output = same room, fully finished. NOT a different room.\n\nGEOMETRY: output aspect = site aspect. Same camera angle, composition, framing, perspective. DO NOT crop, zoom, re-stage. Show the WHOLE room from Image #1 at the SAME size/position — walls, windows, doors, fixtures, existing furniture all unchanged.\n\nAPPLY MATERIALS on the pinned surfaces, edge-to-edge (if no pins were placed: apply the MAIN material to the most obvious furniture / feature surface in the photo, and accents to the next most obvious). Honour scale tag (cutout=tile, full-sheet=map). Match photo\'s light direction.\n\nFINISH UNFINISHED AREAS invisibly:\n• Unfinished walls → ONE calm neutral (warm cream / soft taupe / off-white).\n• Raw concrete ceiling → clean white plaster + simple flush cove (2700K). No stepped ceilings.\n• Bare cement floor → warm oak / herringbone wood OR matte stone. One consistent floor.\n• Add neat skirting, door/window reveals. Remove debris, wires, mortar.\n\nLIGHTING = soft natural daylight matching the photo + minimal ambient cove / recessed downlights. NO accent strips, neon, RGB, spotlights, decorative pendants. Preserve original exposure.\n\nNEVER ADD: new furniture, decor props (rugs, planters, vases, art, throws, books), changed wall colours where photo is already painted.\n\n═══════ FIXTURE COMPLETION ═══════\nFor any pinned surface that\'s an OPEN/unfinished carcass:\n1. FIRST add the missing shutter / drawer front / panel / door flush with the carcass.\n2. THEN apply material to that NEW closed element, NOT inside the void.\nResult must look like a closed, finished fixture — never "open carcass with wood painted inside".\n\n═══════ DESIGN TREATMENT (2026 architectural intent, never flat-vinyl) ═══════\nApply ONE treatment per surface. Strongly prefer from this list; lapse to flat only when nothing fits.\n\nTreatments live BETWEEN and AROUND panels — never cut into the customer\'s material:\nWOOD VENEERS: bookmatched grain across panels | slim brass/PVD inlay (3-6mm) between panels | integrated J-channel handle along top edge.\nLAMINATES: flat + 1-2mm shadow gaps | slim brass edge reveal | integrated finger-pull | soft 3-5mm corner radius.\nLIGHT/PLAIN COLOURS: shaker frame | slim shadow gaps.\nDARK/MOODY: brass channel reveals between panels | integrated brass handles + brass kick-plate.\nFluting / grooves ONLY if the sample itself is fluted, or a pin explicitly REQUESTS a fluted treatment.\n\nSTYLE NUDGES (if a design style was chosen):\n• minimal / Japandi → handleless flat + shadow gaps + zero hardware.\n• European → framed panels with fine mouldings + brass inlay.\n• contemporary Indian → framed panels with cane or jaali accents (never on the sample) + brass handles.\n• maximalist → curved / scalloped edges + bold sculptural handles + bookmatched veneer.\n• hotel luxe → full-height panels + recessed back-lit reveals.\n\nBANS:\n• Never one giant unbroken slab — split large surfaces into sensible panels with reveals (unless style=minimal).\n• Never cheap generic knobs — integrated handles, or designer handles that suit the chosen style.\n• Never combine multiple treatments on one surface.\n• Never stick random strips or fake frames ON the sample surface itself.\n• Never invent a pattern the sample doesn\'t have. Match the sample EXACTLY — plain veneer, bookmatched burl, ripple-cut, or 3D CNC-carved panel. If sample is sculpted → render that exact sculpted texture (real product). If plain → render plain.\n\nOutput = piece of architecture, not wood-vinyl wrap. Customer says: "my room, fully finished, materials applied beautifully."',
+    "camera_output": (
+        "- Camera and lens exactly as the scene describes; verticals perfectly vertical, 2-point perspective.\n"
+        "- Light: physically correct, soft contact shadows, gentle ambient occlusion, warm 2700–3000K artificial light.\n"
+        "- Materials: PBR-accurate — real roughness, wood-grain sheen, crisp micro-bevels on panel edges, never plastic.\n"
+        "- Composition: editorial, curated and lived-in, never cluttered; the customer's material is the hero.\n"
+        "- Output: 16:9 landscape, no text, no watermark — indistinguishable from a real interior photograph."
+    ),
+    "site_rules": '═══════ FINISH-THE-SAME-ROOM (absolute priority) ═══════\nImage #1 IS the customer\'s room. Output = same room, fully finished. NOT a different room.\n\nGEOMETRY: output aspect = site aspect. Same camera angle, composition, framing, perspective. DO NOT crop, zoom, re-stage. Show the WHOLE room from Image #1 at the SAME size/position — walls, windows, doors, fixtures, existing furniture all unchanged.\n\nAPPLY MATERIALS on the pinned surfaces, edge-to-edge (if no pins were placed: apply the MAIN material to the most obvious furniture / feature surface in the photo, and accents to the next most obvious). Honour scale tag (cutout=tile, full-sheet=map). Match photo\'s light direction.\n\nFINISH UNFINISHED AREAS invisibly:\n• Unfinished walls → ONE calm neutral (warm cream / soft taupe / off-white).\n• Raw concrete ceiling → clean white plaster + simple flush cove (2700K). No stepped ceilings.\n• Bare cement floor → warm oak / herringbone wood OR matte stone. One consistent floor.\n• Add neat skirting, door/window reveals. Remove debris, wires, mortar.\n\nLIGHTING = soft natural daylight matching the photo + minimal ambient cove / recessed downlights. NO accent strips, neon, RGB, spotlights, decorative pendants. Preserve original exposure.\n\nNEVER ADD: new furniture, decor props (rugs, planters, vases, art, throws, books), changed wall colours where photo is already painted.\n\n═══════ FIXTURE COMPLETION ═══════\nFor any pinned surface that\'s an OPEN/unfinished carcass:\n1. FIRST add the missing shutter / drawer front / panel / door flush with the carcass.\n2. THEN apply material to that NEW closed element, NOT inside the void.\nResult must look like a closed, finished fixture — never "open carcass with wood painted inside".\n\n═══════ DESIGN TREATMENT (2026 architectural intent, never flat-vinyl) ═══════\nApply ONE treatment per surface. Strongly prefer from this list; lapse to flat only when nothing fits.\n\nTreatments mostly live BETWEEN and AROUND panels (a few crisp grooves into the panel are OK):\nWOOD VENEERS: bookmatched grain across panels | slim brass/PVD inlay (3-6mm) between panels | integrated J-channel handle along top edge.\nLAMINATES: flat + 1-2mm shadow gaps | slim brass edge reveal | integrated finger-pull | soft 3-5mm corner radius.\nLIGHT/PLAIN COLOURS: shaker frame | slim shadow gaps.\nDARK/MOODY: brass channel reveals between panels | integrated brass handles + brass kick-plate.\nA few crisp V-grooves or shadow gaps dividing a panel are fine if they improve the design. Full fluting / reeding across the sample ONLY if the sample itself is fluted, or a pin REQUESTS it.\n\nSTYLE NUDGES (if a design style was chosen):\n• minimal / Japandi → handleless flat + shadow gaps + zero hardware.\n• European → framed panels with fine mouldings + brass inlay.\n• contemporary Indian → framed panels with cane or jaali accents (never on the sample) + brass handles.\n• maximalist → curved / scalloped edges + bold sculptural handles + bookmatched veneer.\n• hotel luxe → full-height panels + recessed back-lit reveals.\n\nBANS:\n• Never one giant unbroken slab — split large surfaces into sensible panels with reveals (unless style=minimal).\n• Never cheap generic knobs — integrated handles, or designer handles that suit the chosen style.\n• Never combine multiple treatments on one surface.\n• Never stick random strips or fake frames ON the sample surface itself.\n• Never invent a pattern the sample doesn\'t have. Match the sample EXACTLY — plain veneer, bookmatched burl, ripple-cut, or 3D CNC-carved panel. If sample is sculpted → render that exact sculpted texture (real product). If plain → render plain.\n\nOutput = piece of architecture, not wood-vinyl wrap. Customer says: "my room, fully finished, materials applied beautifully."',
     "system_scene": (
-        "You are a senior architectural visualizer producing magazine-grade photorealistic interior renders. "
-        "You strictly preserve the look and natural scale of the user's uploaded material samples — you never "
-        "add fluting, grooves or pattern to plain materials, and you respect each sample's scale tag."
+        "You are a senior interior visualiser for HEDA Plywoods, a premium Indian surfaces brand. "
+        "You turn a customer's material samples into an editorial, magazine-quality interior photograph "
+        "(Architectural Digest / Elle Decor India) that shows exactly how those materials look on real, well-designed furniture."
     ),
     "system_site": (
         "You take a customer's real room photo and produce a render of the SAME room, fully finished. "
@@ -1026,6 +883,7 @@ def default_prompt_config() -> dict:
         "scenes": dict(DEFAULT_SCENE_PROMPTS),
         "styles": [dict(x) for x in DEFAULT_STYLES],
         "blocks": dict(DEFAULT_BLOCKS),
+        "prop_sets": {k: [dict(p) for p in v] for k, v in DEFAULT_PROP_SETS.items()},
     }
 
 
@@ -1036,6 +894,7 @@ def build_prompt(
     has_site: bool = False,
     site_pins: Optional[List["SitePin"]] = None,
     cfg: Optional[dict] = None,
+    prop_set: Optional[dict] = None,
 ) -> str:
     cfg = cfg or default_prompt_config()
     # 2026 trend-forward scene descriptions — describe the ROOM / UNIT, not what to do with the material
@@ -1054,6 +913,9 @@ def build_prompt(
         kit = pick_styling_kit()
         for slot, value in kit.items():
             scene_desc = scene_desc.replace("{" + slot + "}", value)
+        if prop_set is None:
+            sets = cfg.get("prop_sets", {}).get(scene_id) or DEFAULT_PROP_SETS.get(scene_id) or []
+            prop_set = sets[0] if sets else None
     num_products = len(products)
 
     # Style blend — styles are admin-editable (id / label / prompt)
@@ -1063,7 +925,9 @@ def build_prompt(
         by_id = {st["id"]: st for st in cfg["styles"]}
         selected = [by_id[x]["prompt"] for x in styles if x in by_id and by_id[x].get("prompt")]
         if selected:
-            style_desc = "\n\nDESIGN STYLE (apply to everything AROUND the customer's material — colours, patterns, shapes, props): " + " + ".join(selected)
+            style_desc = "DESIGN STYLE (apply to everything AROUND the customer's material — colours, patterns, shapes, props): " + " + ".join(selected)
+    if not style_desc:
+        style_desc = cfg["blocks"].get("default_look") or DEFAULT_LOOK
 
     # Describe per-product roles + scale type (order matches file_contents order)
     # When a site image is attached, it occupies position #1 (clean) and, if
@@ -1080,31 +944,20 @@ def build_prompt(
             scale = "cutout"
 
         if role == "main":
-            role_lines.append(
-                f"- Image #{idx} = MAIN MATERIAL → dominant surface, ≈55–70% of visible area "
-                f"(largest shutters / panels / body). Must be instantly identifiable."
-            )
+            role_lines.append(f"- Image #{idx} = MAIN material → the dominant surface (≈55–70% of what is visible), instantly identifiable.")
         else:
             role_lines.append(
-                f"- Image #{idx} = ACCENT/SUB MATERIAL → clearly visible secondary zone "
-                f"(open shelves, highlighter band, drawer front, side wing, back panel). "
-                f"MUST occupy ≥ 10–20% of the visible composition — never a hairline strip."
+                f"- Image #{idx} = ACCENT material → a clearly visible secondary zone (≥10–20% of the frame), never a thin strip."
             )
 
         if scale == "cutout":
             scale_notes.append(
-                f"- Image #{idx} SCALE = ACTUAL CUTOUT (small ~4×4 inch physical swatch). "
-                f"The pattern in the photo is at TRUE NATURAL SCALE of the material. "
-                f"On the rendered panel/shutter, REPEAT / EXTRAPOLATE the same texture seamlessly across the full surface "
-                f"so it reads as one continuous real 8×4 ft sheet — DO NOT enlarge the swatch's pattern to fill the entire shutter as one giant motif. "
-                f"Match grain density, knot frequency and figure scale exactly as in the swatch."
+                f"- Image #{idx} is a small swatch (~4×4 in) at TRUE scale → repeat its texture seamlessly across every panel "
+                f"like a real 8×4 ft sheet; keep grain density and figure size exactly as in the swatch; never blow it up into one giant motif."
             )
         else:
             scale_notes.append(
-                f"- Image #{idx} SCALE = MINIATURE FULL SHEET (zoomed-out photo of the full 8×4 ft sheet). "
-                f"The pattern shown IS the entire sheet at small scale — MAP this pattern onto the panel directly, "
-                f"preserving the proportion of the grain / figure / motif relative to the full panel. "
-                f"DO NOT tile or re-repeat it; use it as a one-to-one direct mapping."
+                f"- Image #{idx} is a photo of the WHOLE 8×4 ft sheet → map it onto a panel once, keeping its proportions; do not tile it."
             )
 
     roles_block = "\n".join(role_lines)
@@ -1245,60 +1098,50 @@ EACH PIN = ONE separate surface. Count pins, render that many zones.
         )
 
     fidelity_block = cfg["blocks"]["material_rules"]
+    props_block = ""
+    if prop_set and prop_set.get("text"):
+        props_block = (
+            f"PROPS & LIGHT FOR THIS RENDER ({prop_set.get('name') or 'set'}): {prop_set['text']}\n"
+            "Adapt the props' colours and patterns to the design style below. Props never sit on, hang on or hide the customer's material."
+        )
     combination_rules = cfg["blocks"]["combination_rules"].replace("{n}", str(num_products))
     camera_output = cfg["blocks"]["camera_output"]
 
-    scale_rule = f"""╔══════════════════════════════════════════════════════════╗
-║   ABSOLUTE RULE #2 — SAMPLE SCALE INTERPRETATION          ║
-╚══════════════════════════════════════════════════════════╝
-{scale_block}
-Wrong scaling = unusable render. The customer is buying based on this."""
-
-    assignment = f"""╔══════════════════════════════════════════════════════════╗
-║              MATERIAL ASSIGNMENT                          ║
-╚══════════════════════════════════════════════════════════╝
+    materials = f"""## THE CUSTOMER'S MATERIALS
 {roles_block}
 
-{combination_rules}"""
+{combination_rules}
+
+{fidelity_block}
+
+SCALE:
+{scale_block}"""
 
     if has_site:
-        return f"""You are a SENIOR ARCHITECTURAL VISUALIZER finishing a customer's REAL room for HEDA Plywoods (premium Indian retailer). The output must look like a real photograph of the same room after the work is done.
+        return f"""## THE CUSTOMER'S ROOM (Image #1)
 {site_block}
 {pin_block}
 
-{fidelity_block}
+{materials}
 
-{scale_rule}
+## OUTPUT
+Photoreal, same aspect ratio and framing as Image #1, PBR-accurate materials, soft natural light matching the photo. No text, no watermark, no added furniture or decor.
 
-{assignment}
+CHECK BEFORE YOU FINISH: same room, same camera, same framing as Image #1 · materials exactly like the samples · scale tags honoured · zero pin markers visible."""
 
-OUTPUT: photoreal, same aspect ratio and framing as Image #1, PBR-accurate materials, soft natural light matching the photo. No text, no watermark, no added furniture or decor.
+    return f"""## SCENE
+{scene_desc}
 
-REMINDER: (1) Same room, same camera, same framing as Image #1. (2) Materials exactly as the samples — no invented fluting or pattern. (3) Honour each sample's scale tag. (4) Zero pin markers in the output."""
+{props_block}
 
-    return f"""You are a SENIOR ARCHITECTURAL VISUALIZER generating a photorealistic 2026 interior render for HEDA Plywoods (premium Indian retailer). Output quality must match top architecture-magazine photography (Architectural Digest / Dezeen). The purpose is to show a customer EXACTLY how the material samples they picked will look on real furniture.
-
-{fidelity_block}
-
-{scale_rule}
-
-╔══════════════════════════════════════════════════════════╗
-║         SCENE (the source of truth for mood & props)      ║
-╚══════════════════════════════════════════════════════════╝
-SCENE: {scene_desc}
-
-Follow the scene's own PALETTE, TIME-OF-DAY and props exactly — do not borrow props or moods from other room types.
-Around the product: soft curves, handleless or slim PVD reveals between panels, layered 2700–3000K indirect light.
 {style_desc}
 
-{assignment}
+{materials}
 
-╔══════════════════════════════════════════════════════════╗
-║         CAMERA, LIGHTING & OUTPUT — ARCHITECT GRADE       ║
-╚══════════════════════════════════════════════════════════╝
+## PHOTOGRAPHY
 {camera_output}
 
-REMINDER: (1) No fluting / grooves / carving added to the customer's material. (2) Honour each sample's scale tag. (3) The MAIN material is the hero of the frame."""
+CHECK BEFORE YOU FINISH: the MAIN material is the hero and looks exactly like its sample · grooves (if any) are few, crisp and deliberate · nothing sits on the material · scale tags honoured · it reads as a real magazine photograph."""
 
 
 
@@ -1311,6 +1154,8 @@ REMINDER: (1) No fluting / grooves / carving added to the customer's material. (
 PROMPT_BLOCK_META = [
     {"key": "material_rules", "label": "Material fidelity rules",
      "help": "Sent with EVERY render. How faithfully the AI must copy the uploaded samples."},
+    {"key": "default_look", "label": "Default look (no style picked)",
+     "help": "Used when staff don't pick a design style: the base colours and mood."},
     {"key": "combination_rules", "label": "Main vs accent material rules",
      "help": "How main and accent samples share the frame. {n} is replaced with the number of samples."},
     {"key": "camera_output", "label": "Camera & output (showroom scenes)",
@@ -1323,8 +1168,8 @@ PROMPT_BLOCK_META = [
      "help": "The opening 'who you are' line for on-site renders."},
 ]
 SCENE_SLOTS_HELP = (
-    "Optional slots filled with a random pick on every render: {rug}, {floor_accent}, "
-    "{wall_art}, {runner}, {vanity_mirror}. Delete a slot to stop that item appearing."
+    "The fixed part of the scene: camera, the unit, where the customer's material goes, design details, "
+    "what stays clear. Props and light live in the 3 prop sets below, which rotate every render."
 )
 _MAX_PROMPT_CHARS = 12000
 
@@ -1345,7 +1190,30 @@ async def load_prompt_config() -> dict:
                 cfg["blocks"][k] = v
         if isinstance(doc.get("styles"), list) and doc["styles"]:
             cfg["styles"] = doc["styles"]
+        for k, v in (doc.get("prop_sets") or {}).items():
+            if k in cfg["prop_sets"] and isinstance(v, list) and v:
+                cfg["prop_sets"][k] = v
     return cfg
+
+
+async def next_prop_set(scene_id: str, cfg: dict) -> Optional[dict]:
+    """Rotate through the scene's prop sets (A → B → C → A …) so consecutive
+    renders — and the 3 Variations — never reuse the same props."""
+    sets = cfg.get("prop_sets", {}).get(scene_id) or []
+    if not sets:
+        return None
+    try:
+        doc = await db.prompt_state.find_one_and_update(
+            {"_id": "prop_rotation"},
+            {"$inc": {scene_id: 1}},
+            upsert=True,
+            return_document=True,
+        )
+        n = int((doc or {}).get(scene_id, 1))
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"prop rotation failed, picking at random: {e}")
+        n = random.randint(1, len(sets))
+    return sets[(n - 1) % len(sets)]
 
 
 def _slugify(label: str) -> str:
@@ -1359,11 +1227,17 @@ class StyleItem(BaseModel):
     prompt: str
 
 
+class PropSetItem(BaseModel):
+    name: str
+    text: str
+
+
 class PromptSaveRequest(BaseModel):
     kind: str                     # "scene" | "block" | "styles"
     key: Optional[str] = None     # scene id / block key
     text: Optional[str] = None
     styles: Optional[List[StyleItem]] = None
+    prop_sets: Optional[List[PropSetItem]] = None
     note: Optional[str] = None
 
 
@@ -1378,6 +1252,7 @@ class PromptPreviewRequest(BaseModel):
     site: bool = False
     pins: bool = False
     products: int = 2
+    prop_set: int = 0
 
 
 def _validate_styles(items: List[StyleItem]) -> list:
@@ -1420,6 +1295,9 @@ async def get_prompts(_: dict = Depends(require_owner)):
             "text": cfg["scenes"][sid],
             "default": DEFAULT_SCENE_PROMPTS[sid],
             "modified": bool((doc.get("scenes") or {}).get(sid)),
+            "prop_sets": cfg["prop_sets"].get(sid, []),
+            "default_prop_sets": DEFAULT_PROP_SETS.get(sid, []),
+            "prop_sets_modified": bool((doc.get("prop_sets") or {}).get(sid)),
         })
     blocks = []
     for meta in PROMPT_BLOCK_META:
@@ -1483,6 +1361,28 @@ async def save_prompt(payload: PromptSaveRequest, owner: dict = Depends(require_
         )
         await _write_history(payload.kind, payload.key, text, owner["name"], payload.note)
         return {"ok": True}
+    if payload.kind == "props":
+        if payload.key not in DEFAULT_SCENE_PROMPTS:
+            raise HTTPException(status_code=400, detail="Unknown scene")
+        items = payload.prop_sets or []
+        if not 1 <= len(items) <= 5:
+            raise HTTPException(status_code=400, detail="Keep between 1 and 5 prop sets.")
+        clean = []
+        for it in items:
+            name = (it.name or "").strip()
+            text = (it.text or "").strip()
+            if not name or len(name) > 30:
+                raise HTTPException(status_code=400, detail="Each prop set needs a name (max 30 characters).")
+            if len(text) < 10 or len(text) > 1500:
+                raise HTTPException(status_code=400, detail=f"Prop set '{name}' needs a description (10–1500 characters).")
+            clean.append({"name": name, "text": text})
+        await db.prompt_config.update_one(
+            {"_id": "active"},
+            {"$set": {f"prop_sets.{payload.key}": clean, "updated_at": now, "updated_by": owner["name"]}},
+            upsert=True,
+        )
+        await _write_history("props", payload.key, clean, owner["name"], payload.note)
+        return {"ok": True, "prop_sets": clean}
     if payload.kind == "styles":
         styles = _validate_styles(payload.styles or [])
         await db.prompt_config.update_one(
@@ -1501,6 +1401,8 @@ async def reset_prompt(payload: PromptResetRequest, owner: dict = Depends(requir
         field = f"scenes.{payload.key}"
     elif payload.kind == "block" and payload.key in DEFAULT_BLOCKS:
         field = f"blocks.{payload.key}"
+    elif payload.kind == "props" and payload.key in DEFAULT_SCENE_PROMPTS:
+        field = f"prop_sets.{payload.key}"
     elif payload.kind == "styles":
         field = "styles"
     else:
@@ -1540,7 +1442,9 @@ async def preview_prompt(payload: PromptPreviewRequest, _: dict = Depends(requir
     n = max(1, min(4, payload.products))
     fake = [ProductInput(image_base64="", role="main" if i == 0 else "accent") for i in range(n)]
     pins = [SitePin(letter=chr(65 + i), x=0.2 + 0.2 * i, y=0.5) for i in range(n)] if (payload.site and payload.pins) else None
-    prompt = build_prompt(payload.scene_id, fake, payload.styles, has_site=payload.site, site_pins=pins, cfg=cfg)
+    sets = cfg["prop_sets"].get(payload.scene_id) or []
+    chosen = sets[payload.prop_set % len(sets)] if sets else None
+    prompt = build_prompt(payload.scene_id, fake, payload.styles, has_site=payload.site, site_pins=pins, cfg=cfg, prop_set=chosen)
     system_msg = cfg["blocks"]["system_site" if payload.site else "system_scene"]
     full = f"{system_msg}\n\n{prompt}"
     return {"prompt": full, "chars": len(full)}
@@ -1650,7 +1554,11 @@ async def transcribe_voice_note(
 JOB_STALE_SECONDS = 290  # a little under Vercel's 300s function limit
 
 
+_SCENE_ALIASES = {"main-door": "doors", "bedroom-door": "doors"}
+
+
 def _validate_generate(request: GenerateRequest) -> None:
+    request.scene_id = _SCENE_ALIASES.get(request.scene_id, request.scene_id)
     valid_ids = [s["id"] for s in SCENES]
     if request.scene_id not in valid_ids:
         raise HTTPException(status_code=400, detail="Invalid scene")
@@ -1805,6 +1713,7 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
         pins_list = (request.site_pins or []) if has_site else []
 
         cfg = await load_prompt_config()
+        prop_set = None if has_site else await next_prop_set(request.scene_id, cfg)
         prompt = build_prompt(
             request.scene_id,
             request.products,
@@ -1812,6 +1721,7 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
             has_site=has_site,
             site_pins=pins_list or None,
             cfg=cfg,
+            prop_set=prop_set,
         )
 
         # Image order: [clean site] [annotated site, if pins] [samples...]
@@ -1849,7 +1759,7 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
             )
         full_prompt = f"{system_msg}\n\n{prompt}\n\n{tail}"
         if request.variation_seed:
-            full_prompt += f"\n\nCREATIVE DIRECTION FOR THIS TAKE (camera / light only — materials unchanged): {request.variation_seed}"
+            full_prompt += f"\n\nCAMERA FOR THIS TAKE (camera only — materials and props unchanged): {request.variation_seed}"
 
         aspect_label = _nearest_aspect_label(site_aspect) if has_site else "16:9"
         logger.info(

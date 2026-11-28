@@ -54,6 +54,7 @@ const SCENE_ICON = {
   "living-room": Armchair,
   bedroom: Moon,
   ceiling: Layers,
+  doors: DoorOpen,
   "main-door": DoorOpen,
   "bedroom-door": DoorClosed,
 };
@@ -1424,9 +1425,10 @@ export default function App() {
     // Three distinct "creative seeds" so Gemini produces visibly different
     // renders rather than near-duplicates of the same scene.
     const variationSeeds = [
-      "Variation 1 of 3 — emphasise warm golden-hour lighting and a wider establishing camera angle.",
-      "Variation 2 of 3 — emphasise cooler late-evening lamp pools and a closer 3/4 hero angle.",
-      "Variation 3 of 3 — emphasise crisp daylight and a slightly elevated camera with deeper depth-of-field.",
+      // Light + props already change per take (rotating prop sets on the server).
+      "Variation 1 of 3 — a wider establishing view of the whole space.",
+      "Variation 2 of 3 — a closer 3/4 hero angle on the customer's material.",
+      "Variation 3 of 3 — a slightly elevated camera with deeper depth-of-field.",
     ];
 
     const callOne = async (seed) => {
