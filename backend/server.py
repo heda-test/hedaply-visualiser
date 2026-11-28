@@ -648,40 +648,96 @@ def friendly_llm_error(err: Exception, is_owner: bool = False) -> HTTPException:
 # generation records ONE row here, including calls that timed out or came
 # back empty — those still bill upstream. The health-check probe uses the
 # free count_tokens endpoint so it is NOT recorded.
-MODEL_PRICES_USD = {
-    "gemini-3-pro-image-preview": 0.134,
-    "gemini-3.1-flash-image": 0.045,
+# Google's published paid-tier rates (USD per 1M tokens) — ai.google.dev/gemini-api/docs/pricing, Nov 2026.
+# Each call is billed from the token counts Google returns, so the meter matches the Google bill.
+# Override with MODEL_PRICES_JSON = {"model": {"in": .., "in_audio": .., "out_text": .., "out_image": ..}}.
+MODEL_RATES = {
+    "gemini-3-pro-image":         {"in": 2.00, "in_audio": 2.00, "out_text": 12.00, "out_image": 120.00, "image_tokens": 1120},
+    "gemini-3-pro-image-preview": {"in": 2.00, "in_audio": 2.00, "out_text": 12.00, "out_image": 120.00, "image_tokens": 1120},
+    "gemini-3.1-flash-image":     {"in": 0.50, "in_audio": 0.50, "out_text": 3.00,  "out_image": 60.00,  "image_tokens": 1120},
+    "gemini-3.1-flash-image-preview": {"in": 0.50, "in_audio": 0.50, "out_text": 3.00, "out_image": 60.00, "image_tokens": 1120},
+    "gemini-3-flash-preview":     {"in": 0.50, "in_audio": 1.00, "out_text": 3.00,  "out_image": 0.0,    "image_tokens": 0},
+    "gemini-flash-latest":        {"in": 0.50, "in_audio": 1.00, "out_text": 3.00,  "out_image": 0.0,    "image_tokens": 0},
+    "gemini-2.5-flash":           {"in": 0.30, "in_audio": 1.00, "out_text": 2.50,  "out_image": 0.0,    "image_tokens": 0},
 }
-DEFAULT_MODEL_PRICE_USD = 0.134  # unknown model → assume most expensive, never free
+_FALLBACK_RATES = MODEL_RATES["gemini-3-pro-image"]  # unknown model → assume the expensive one
 
 
-def _get_model_prices() -> dict:
-    """Return the effective per-model USD price map. Honours the optional
-    MODEL_PRICES_JSON env override, falls back to MODEL_PRICES_USD if the
-    override is missing, empty, or unparseable."""
+def _get_model_rates() -> dict:
+    rates = {k: dict(v) for k, v in MODEL_RATES.items()}
     raw = (os.environ.get("MODEL_PRICES_JSON") or "").strip()
-    if not raw:
-        return dict(MODEL_PRICES_USD)
-    try:
-        parsed = json.loads(raw)
-        if isinstance(parsed, dict):
-            return {str(k): float(v) for k, v in parsed.items()}
-        logger.warning("MODEL_PRICES_JSON must be a JSON object; using defaults")
-    except Exception as e:
-        logger.warning(f"MODEL_PRICES_JSON parse failed ({e}); using defaults")
-    return dict(MODEL_PRICES_USD)
+    if raw:
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                for k, v in parsed.items():
+                    if isinstance(v, dict):
+                        rates[str(k)] = {**_FALLBACK_RATES, **{kk: float(vv) for kk, vv in v.items()}}
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"MODEL_PRICES_JSON parse failed ({e}); using defaults")
+    return rates
 
 
-async def _record_model_call(model: str, outcome: str) -> None:
-    """Fire-and-forget meter insert. WRAPPED so it can never propagate an
-    error into any render path — metering must never fail a render."""
+def _usage_from_response(resp) -> Optional[dict]:
+    """Pull the billed token counts out of a Gemini response."""
+    um = getattr(resp, "usage_metadata", None)
+    if not um:
+        return None
+
+    def _mod(details, want):
+        n = 0
+        for d in details or []:
+            mod = str(getattr(d, "modality", "") or "").upper()
+            if want in mod:
+                n += int(getattr(d, "token_count", 0) or 0)
+        return n
+
+    cand_details = getattr(um, "candidates_tokens_details", None)
+    prompt_details = getattr(um, "prompt_tokens_details", None)
+    out_total = int(getattr(um, "candidates_token_count", 0) or 0)
+    out_image = _mod(cand_details, "IMAGE")
+    return {
+        "in_tokens": int(getattr(um, "prompt_token_count", 0) or 0),
+        "in_audio_tokens": _mod(prompt_details, "AUDIO"),
+        "out_image_tokens": out_image,
+        "out_text_tokens": max(0, out_total - out_image),
+        "thought_tokens": int(getattr(um, "thoughts_token_count", 0) or 0),
+    }
+
+
+def _cost_usd(model: str, usage: Optional[dict], outcome: str, expect_image: bool) -> tuple:
+    """Return (cost_usd, estimated?). Exact when Google returned token counts."""
+    r = _get_model_rates().get(model, _FALLBACK_RATES)
+    if usage:
+        audio = usage.get("in_audio_tokens", 0)
+        cost = (
+            (usage.get("in_tokens", 0) - audio) * r["in"]
+            + audio * r["in_audio"]
+            + usage.get("out_image_tokens", 0) * r["out_image"]
+            + (usage.get("out_text_tokens", 0) + usage.get("thought_tokens", 0)) * r["out_text"]
+        ) / 1_000_000
+        return round(cost, 6), False
+    if outcome == "timeout" and expect_image:
+        # We stopped waiting but Google usually finishes and bills the image.
+        return round(r["image_tokens"] * r["out_image"] / 1_000_000 + 0.01, 6), True
+    return 0.0, True  # errors with no usage are not billed
+
+
+async def _record_model_call(model: str, outcome: str, usage: Optional[dict] = None,
+                             kind: str = "render", expect_image: bool = True) -> None:
+    """Meter insert — one row per upstream call. WRAPPED so it can never fail a render."""
     try:
+        cost, estimated = _cost_usd(model, usage, outcome, expect_image)
         await db.model_calls.insert_one({
             "model": model,
             "outcome": outcome,
+            "kind": kind,
+            "usage": usage,
+            "cost_usd": cost,
+            "estimated": estimated,
             "created_at": datetime.now(timezone.utc),
         })
-    except Exception as e:  # noqa: BLE001 — intentionally swallow everything
+    except Exception as e:  # noqa: BLE001
         logger.debug(f"model_calls insert failed (non-fatal): {e}")
 
 
@@ -716,6 +772,7 @@ async def _gemini_direct_image(
     timeout: float = 150.0,
     model: str = "gemini-3-pro-image-preview",
     aspect_ratio: Optional[str] = None,
+    kind: str = "render",
 ) -> Optional[str]:
     """Generate / edit an image via the owner's Gemini API key.
 
@@ -732,6 +789,8 @@ async def _gemini_direct_image(
         if "base64," in b64_str:
             b64_str = b64_str.split("base64,", 1)[1]
         return base64.b64decode(b64_str)
+
+    usage_box: dict = {"usage": None}
 
     def _run() -> str:
         client = _genai.Client(api_key=key)
@@ -778,6 +837,7 @@ async def _gemini_direct_image(
             contents=[_genai_types.Content(role="user", parts=parts)],
             config=_genai_types.GenerateContentConfig(**gen_config_kwargs),
         )
+        usage_box["usage"] = _usage_from_response(resp)
         candidates = getattr(resp, "candidates", None) or []
         for cand in candidates:
             content = getattr(cand, "content", None)
@@ -799,19 +859,17 @@ async def _gemini_direct_image(
     # unchanged; return value unchanged.
     try:
         result = await asyncio.wait_for(asyncio.to_thread(_run), timeout=timeout)
-        await _record_model_call(model, "ok" if result else "empty")
+        await _record_model_call(model, "ok" if result else "empty", usage_box["usage"], kind)
         return result
     except asyncio.TimeoutError:
-        await _record_model_call(model, "timeout")
+        await _record_model_call(model, "timeout", None, kind)
         raise
     except RuntimeError as e:
-        if "no image data" in str(e).lower():
-            await _record_model_call(model, "empty")
-        else:
-            await _record_model_call(model, "error")
+        outcome = "empty" if "no image data" in str(e).lower() else "error"
+        await _record_model_call(model, outcome, usage_box["usage"], kind)
         raise
     except Exception:
-        await _record_model_call(model, "error")
+        await _record_model_call(model, "error", usage_box["usage"], kind)
         raise
 
 
@@ -831,7 +889,7 @@ DEFAULT_STYLES = [
     {"id": "maximalist", "label": "Maximalist", "prompt": (
         "MAXIMALIST — layered and collected, loud but curated: pattern on pattern in cushions, throws, poufs, art, lamps and "
         "sculptural bedside tables / side tables (inlaid, scalloped, wavy); rich colour in those small and medium pieces, chosen "
-        "to FLATTER the customer's materials; big pieces (bed, headboard, sofa) in tonal, complementary colours with curvy forms — "
+        "to FLATTER the customer's materials; big pieces (bed, headboard, sofa) in tonal, complementary colours; curvy forms live in the FURNITURE, never cut into the customer's material — "
         "wavy and scalloped silhouettes, bobbin / bead trims; at most ONE muted mural or tapestry wall that is not the customer's "
         "material; statement lighting (glass-bubble or sculptural pendants), quirky ceramics, stacked books. Warm, moody lamp light.")},
     {"id": "japandi", "label": "Japandi", "prompt": (
@@ -1524,14 +1582,16 @@ async def transcribe_voice_note(
                 _genai_types.Part.from_bytes(data=audio_bytes, mime_type=mime),
             ])],
         )
-        return (getattr(resp, "text", "") or "").strip()
+        usage = _usage_from_response(resp)
+        return (getattr(resp, "text", "") or "").strip(), usage
 
     models = [_transcribe_model_ok] if _transcribe_model_ok else _TRANSCRIBE_CANDIDATES
     last_err = None
     for model_name in models:
         try:
-            text = await asyncio.wait_for(asyncio.to_thread(_run, model_name), timeout=40.0)
+            text, usage = await asyncio.wait_for(asyncio.to_thread(_run, model_name), timeout=40.0)
             _transcribe_model_ok = model_name
+            await _record_model_call(model_name, "ok", usage, "voice", expect_image=False)
             if not text:
                 raise HTTPException(status_code=400, detail="Couldn't understand the voice note. Please try again.")
             return {"text": text}
@@ -1780,6 +1840,7 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
         # timeout — we only retry when Google answered quickly with an error
         # (e.g. a brief 503/429), which is not billed.
         image_base64: Optional[str] = None
+        hero_model = HERO_MODEL
         t0 = time.time()
         last_err: Optional[Exception] = None
         for attempt in (1, 2):
@@ -1791,7 +1852,7 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
                     prompt=full_prompt,
                     image_b64_list=image_b64_list,
                     timeout=min(150.0, remaining),
-                    model=HERO_MODEL,
+                    model=hero_model,
                     aspect_ratio=aspect_label,
                 )
                 if image_base64:
@@ -1804,6 +1865,10 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
                 last_err = e
                 logger.warning(f"Render {render_id} attempt {attempt} failed: {e}")
                 low = str(e).lower()
+                if ("not found" in low or "404" in low) and hero_model.endswith("-preview"):
+                    hero_model = hero_model[: -len("-preview")]  # preview retired → GA model
+                    logger.warning(f"Hero model not found, switching to {hero_model}")
+                    continue
                 if "safety" in low or "blocked" in low or "invalid" in low or "api key" in low:
                     break
                 await asyncio.sleep(3)
@@ -1963,6 +2028,7 @@ Think like a retoucher applying one targeted brush, not a designer redoing the r
                 timeout=timeout,
                 model=model,
                 aspect_ratio=_nearest_aspect_label(src_aspect),
+                kind="edit",
             )
             if out:
                 logger.info(f"Edit completed via {model}")
@@ -2675,6 +2741,16 @@ async def analytics_monthly(_: dict = Depends(require_owner), months: int = 12):
         })
         bu["count"] += cnt
 
+    bs = await _billing_settings()
+    to_inr = bs["fx"] * (1 + bs["gst_pct"] / 100.0)
+    start = datetime(keys[0][0], keys[0][1], 1, tzinfo=timezone.utc)
+    spend_usd: dict = {}
+    async for c in db.model_calls.find({"created_at": {"$gte": start}}):
+        ca = c.get("created_at")
+        if ca:
+            k = (ca.year, ca.month)
+            spend_usd[k] = spend_usd.get(k, 0.0) + _row_cost_usd(c)
+
     series = []
     for (y, m) in keys:
         b = bucket[(y, m)]
@@ -2683,129 +2759,183 @@ async def analytics_monthly(_: dict = Depends(require_owner), months: int = 12):
             "month": m,
             "label": f"{['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} {str(y)[-2:]}",
             "total": b["total"],
+            "spend_inr": round(spend_usd.get((y, m), 0.0) * to_inr, 2),
             "by_user": list(b["by_user"].values()),
         })
     return {"months": months, "series": series}
 
 
+DEFAULT_FX_INR_PER_USD = 95.0
+DEFAULT_GST_PCT = 18.0
+
+
+async def _billing_settings() -> dict:
+    """FX rate and GST used to turn Google's USD charges into rupees on your card.
+    Owner-editable in Analytics; env USD_TO_INR / GST_PCT seed the defaults."""
+    try:
+        fx = float(os.environ.get("USD_TO_INR") or DEFAULT_FX_INR_PER_USD)
+    except ValueError:
+        fx = DEFAULT_FX_INR_PER_USD
+    try:
+        gst = float(os.environ.get("GST_PCT") or DEFAULT_GST_PCT)
+    except ValueError:
+        gst = DEFAULT_GST_PCT
+    try:
+        doc = await db.settings.find_one({"_id": "billing"})
+        if doc:
+            fx = float(doc.get("fx_inr_per_usd", fx))
+            gst = float(doc.get("gst_pct", gst))
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"billing settings read failed: {e}")
+    return {"fx": fx, "gst_pct": gst}
+
+
+class BillingSettings(BaseModel):
+    fx_inr_per_usd: float
+    gst_pct: float
+
+
+@api_router.put("/settings/billing")
+async def update_billing(payload: BillingSettings, owner: dict = Depends(require_owner)):
+    if not 50 <= payload.fx_inr_per_usd <= 200:
+        raise HTTPException(status_code=400, detail="FX rate looks wrong (expected ₹50–200 per USD).")
+    if not 0 <= payload.gst_pct <= 40:
+        raise HTTPException(status_code=400, detail="GST must be between 0 and 40%.")
+    await db.settings.update_one(
+        {"_id": "billing"},
+        {"$set": {"fx_inr_per_usd": payload.fx_inr_per_usd, "gst_pct": payload.gst_pct,
+                  "updated_at": datetime.now(timezone.utc), "updated_by": owner["name"]}},
+        upsert=True,
+    )
+    return {"ok": True}
+
+
+def _row_cost_usd(c: dict) -> float:
+    """Exact cost for metered rows; older rows (before token metering) get the
+    standard per-image price for their model."""
+    if isinstance(c.get("cost_usd"), (int, float)):
+        return float(c["cost_usd"])
+    if (c.get("outcome") or "ok") == "error":
+        return 0.0
+    r = _get_model_rates().get(c.get("model") or "", _FALLBACK_RATES)
+    return r["image_tokens"] * r["out_image"] / 1_000_000
+
+
 @api_router.get("/analytics/spend")
 async def analytics_spend(current: dict = Depends(require_owner)):
-    """Cost overview in INR — owner only.
+    """What the AI actually cost, in rupees — owner only.
 
-    Spend is now computed from REAL model-call rows in `model_calls`
-    (populated after the Feb 2026 meter). `renders` counts are still
-    read from `usage_stats` unchanged. Historic renders before the
-    meter existed contribute to `renders` but NOT to `spend_inr`;
-    the frontend surfaces `tracking_since` so this is transparent."""
-    try:
-        fx = float(os.environ.get("USD_TO_INR", "84.0"))
-    except ValueError:
-        fx = 84.0
-    prices_usd = _get_model_prices()
+    Every Google call is billed from the token counts Google returns
+    (input tokens, image-output tokens, text + thinking tokens) at Google's
+    published rates, then converted at the owner's FX rate plus GST.
+    Failed / timed-out calls are included (Google still bills most of them)."""
+    bs = await _billing_settings()
+    fx, gst = bs["fx"], bs["gst_pct"]
+    to_inr = fx * (1 + gst / 100.0)
 
     now = datetime.now(timezone.utc)
     cy, cm = now.year, now.month
     eff_per_user, eff_global = await _resolve_caps(current)
 
-    # ── Render counts from usage_stats (unchanged) ─────────────────────
-    total_renders = 0
-    month_renders = 0
-    year_renders = 0
-    async for s in db.usage_stats.find({}):
-        cnt = int(s.get("count", 0))
+    total_renders = month_renders = year_renders = 0
+    async for st in db.usage_stats.find({}):
+        cnt = int(st.get("count", 0))
         total_renders += cnt
-        if s.get("year") == cy:
+        if st.get("year") == cy:
             year_renders += cnt
-            if s.get("month") == cm:
+            if st.get("month") == cm:
                 month_renders += cnt
 
-    # ── Real model-call aggregation from model_calls ──────────────────
-    def _price_usd(model: str) -> float:
-        return float(prices_usd.get(model, DEFAULT_MODEL_PRICE_USD))
+    def _blank():
+        return {"usd": 0.0, "calls": 0}
 
-    total_spend_usd = 0.0
-    year_spend_usd = 0.0
-    month_spend_usd = 0.0
-    total_calls = 0
-    year_calls = 0
-    month_calls = 0
+    periods = {"all": _blank(), "year": _blank(), "month": _blank()}
+    kinds = {k: {"ok": 0, "usd": 0.0} for k in ("render", "edit", "voice")}
+    kinds_month = {k: {"ok": 0, "usd": 0.0} for k in ("render", "edit", "voice")}
     per_model_month: dict = {}
     outcome_month = {"ok": 0, "empty": 0, "timeout": 0, "error": 0}
+    wasted_month_usd = 0.0
+    estimated_month_usd = 0.0
+    tokens_month = {"in": 0, "out_image": 0, "out_text": 0}
 
     async for c in db.model_calls.find({}):
-        model = c.get("model") or ""
+        usd = _row_cost_usd(c)
         outcome = c.get("outcome") or "ok"
+        kind = c.get("kind") or "render"
         ca = c.get("created_at")
-        price = _price_usd(model)
-        total_spend_usd += price
-        total_calls += 1
+        periods["all"]["usd"] += usd
+        periods["all"]["calls"] += 1
+        if kind in kinds:
+            kinds[kind]["usd"] += usd
+            if outcome == "ok":
+                kinds[kind]["ok"] += 1
         if ca and ca.year == cy:
-            year_spend_usd += price
-            year_calls += 1
+            periods["year"]["usd"] += usd
+            periods["year"]["calls"] += 1
             if ca.month == cm:
-                month_spend_usd += price
-                month_calls += 1
-                slot = per_model_month.setdefault(model, {"calls": 0, "spend_usd": 0.0})
+                periods["month"]["usd"] += usd
+                periods["month"]["calls"] += 1
+                if kind in kinds_month:
+                    kinds_month[kind]["usd"] += usd
+                    if outcome == "ok":
+                        kinds_month[kind]["ok"] += 1
+                slot = per_model_month.setdefault(c.get("model") or "?", {"calls": 0, "usd": 0.0})
                 slot["calls"] += 1
-                slot["spend_usd"] += price
+                slot["usd"] += usd
                 if outcome in outcome_month:
                     outcome_month[outcome] += 1
+                if outcome != "ok":
+                    wasted_month_usd += usd
+                if c.get("estimated", True):
+                    estimated_month_usd += usd
+                u = c.get("usage") or {}
+                tokens_month["in"] += int(u.get("in_tokens", 0) or 0)
+                tokens_month["out_image"] += int(u.get("out_image_tokens", 0) or 0)
+                tokens_month["out_text"] += int((u.get("out_text_tokens", 0) or 0) + (u.get("thought_tokens", 0) or 0))
 
-    # Earliest tracked call — surfaces the "tracking since" honesty line
+    def _avg_inr(k):
+        return round(k["usd"] / k["ok"] * to_inr, 2) if k["ok"] else 0.0
+
     earliest = await db.model_calls.find({}, {"created_at": 1}).sort("created_at", 1).limit(1).to_list(length=1)
     tracking_since = earliest[0]["created_at"].date().isoformat() if earliest else None
+    avg_render_inr = _avg_inr(kinds["render"])
 
-    # Derived averages — avg_cost_per_render is now REAL spend / renders,
-    # not a flat constant. Same value drives cost_per_render_inr for
-    # frontend compatibility.
-    avg_inr = (
-        round((total_spend_usd * fx) / total_renders, 2)
-        if total_renders > 0
-        else 0.0
-    )
-
-    by_model = sorted(
-        [
-            {
-                "model": m,
-                "calls": v["calls"],
-                "spend_inr": round(v["spend_usd"] * fx, 2),
-            }
-            for m, v in per_model_month.items()
-        ],
-        key=lambda x: x["spend_inr"],
-        reverse=True,
-    )
+    rates = _get_model_rates()
+    rate_card = [
+        {"model": m, "label": label,
+         "per_image_usd": round(rates[m]["image_tokens"] * rates[m]["out_image"] / 1_000_000, 4),
+         "per_image_inr": round(rates[m]["image_tokens"] * rates[m]["out_image"] / 1_000_000 * to_inr, 2)}
+        for m, label in ((HERO_MODEL, "Render (image output only)"), (EDIT_MODEL, "Edit (image output only)"))
+        if m in rates
+    ]
 
     return {
-        # Keys the frontend already reads — unchanged shape
         "currency": "INR",
-        "fx_rate_inr_per_usd": round(fx, 4),
-        "cost_per_render_usd": (
-            round(total_spend_usd / total_renders, 4) if total_renders > 0 else 0.0
+        "fx_rate_inr_per_usd": round(fx, 2),
+        "gst_pct": gst,
+        "cost_per_render_usd": round(kinds["render"]["usd"] / kinds["render"]["ok"], 4) if kinds["render"]["ok"] else 0.0,
+        "cost_per_render_inr": avg_render_inr,
+        "avg_cost_per_render_inr": avg_render_inr,
+        "per_action": {
+            "all_time": {k: {"count": v["ok"], "avg_inr": _avg_inr(v), "total_inr": round(v["usd"] * to_inr, 2)} for k, v in kinds.items()},
+            "this_month": {k: {"count": v["ok"], "avg_inr": _avg_inr(v), "total_inr": round(v["usd"] * to_inr, 2)} for k, v in kinds_month.items()},
+        },
+        "all_time": {"renders": total_renders, "spend_inr": round(periods["all"]["usd"] * to_inr, 2),
+                     "spend_usd": round(periods["all"]["usd"], 4)},
+        "this_year": {"renders": year_renders, "spend_inr": round(periods["year"]["usd"] * to_inr, 2),
+                      "spend_usd": round(periods["year"]["usd"], 4)},
+        "this_month": {"renders": month_renders, "spend_inr": round(periods["month"]["usd"] * to_inr, 2),
+                       "spend_usd": round(periods["month"]["usd"], 4),
+                       "wasted_inr": round(wasted_month_usd * to_inr, 2),
+                       "estimated_inr": round(estimated_month_usd * to_inr, 2),
+                       "tokens": tokens_month},
+        "calls": {"all_time": periods["all"]["calls"], "this_year": periods["year"]["calls"], "this_month": periods["month"]["calls"]},
+        "by_model": sorted(
+            [{"model": m, "calls": v["calls"], "spend_inr": round(v["usd"] * to_inr, 2)} for m, v in per_model_month.items()],
+            key=lambda x: x["spend_inr"], reverse=True,
         ),
-        "cost_per_render_inr": avg_inr,
-        "all_time": {
-            "renders": total_renders,
-            "spend_inr": round(total_spend_usd * fx, 2),
-        },
-        "this_year": {
-            "renders": year_renders,
-            "spend_inr": round(year_spend_usd * fx, 2),
-        },
-        "this_month": {
-            "renders": month_renders,
-            "spend_inr": round(month_spend_usd * fx, 2),
-        },
-        "avg_cost_per_render_inr": avg_inr,
-        # New keys — real meter
-        "calls": {
-            "all_time": total_calls,
-            "this_year": year_calls,
-            "this_month": month_calls,
-        },
-        "by_model": by_model,
         "by_outcome": outcome_month,
+        "rate_card": rate_card,
         "tracking_since": tracking_since,
         "caps": {
             "per_user_24h": eff_per_user,

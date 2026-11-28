@@ -54,7 +54,7 @@ DEFAULT_SCENE_PROMPTS = {
         "and the feature wall fills the upper ~60%.\n"
         "THE FEATURE WALL: floor-to-ceiling panelling behind the bed, wider than the bed. Give it architecture — choose ONE: "
         "(a) large panels with a curved or arched top edge and a slim trim; "
-        "(b) a grid of raised pill- or oval-shaped panels with softly rounded edges; "
+        "(b) tall full-height panels joined by slim shadow gaps, with a warm light reveal in each joint; "
         "(c) a tall central panel with a rounded top, flanked by narrower side panels; "
         "(d) panels divided by crisp V-grooves into a calm grid. "
         "A warm hidden light line washes the panels from above or from behind the headboard.\n"
@@ -67,7 +67,7 @@ DEFAULT_SCENE_PROMPTS = {
         "Photorealistic editorial photograph of a living-room TV wall. "
         "Straight-on or gentle 3/4 view, 28–35 mm lens, eye level; the whole wall in frame, with the edge of a sofa and coffee table in the foreground for scale.\n"
         "THE UNIT: a full-width, floor-to-ceiling media wall. A 75-inch slim TV sits on a calm central panel; "
-        "a long floating console (≈2.4–3 m) below, its drawer fronts designed — raised square or round panels, reeded fronts, or framed drawers. "
+        "a long floating console (≈2.4–3 m) below, its drawer fronts designed — reeded fronts or slim framed drawers. "
         "Flanking the TV: tall jaali / slatted screen panels OR backlit open niches with 3 shelves. "
         "Optionally a contrasting frame band runs around the TV panel.\n"
         "CUSTOMER MATERIAL: MAIN = the large wall panels around the TV. ACCENT = the console, the frame band or the niche lining.\n"
@@ -125,7 +125,7 @@ DEFAULT_SCENE_PROMPTS = {
         "THE DOOR: tall (2.4–3.0 m), one wide leaf or a double leaf, faced in the customer's material, with ONE design language: "
         "(a) flowing routed groove lines in an organic pattern, with a sculpted carved pull; "
         "(b) a grid of panels separated by deep V-grooves or slim raised mouldings; "
-        "(c) a grid of raised blocks with bevelled edges; "
+        "(c) vertical boards of alternating widths separated by deep shadow gaps; "
         "(d) a curved cut-out zone filled with an ACCENT material, edged with a slim brass trim.\n"
         "HARDWARE: a long vertical pull (1.2–1.8 m) in brass, bronze or matte black with a discreet smart lock — or a sculpted wooden pull for the organic design. "
         "A bedroom-door version may use a slim lever handle instead.\n"
@@ -208,7 +208,8 @@ MATERIAL_RULES = """FIDELITY:
 The attached sample images ARE the customer's real products.
 - Render each material EXACTLY as in its sample: same grain, figure, colour, gloss and finish.
 - Never change the sample into a different texture: no fluting, carving, 3D relief or embossing ACROSS the whole surface unless the sample itself has it.
-- DESIGN GROOVES ARE ALLOWED when they make the design better: a few crisp V-grooves dividing a panel, routed groove lines on a door, shadow gaps between panels, reeded edge strips. Grooves are cuts INTO the material — their depth shows the same material — and the flat areas between them stay exactly like the sample. Use ONE groove language per surface, never busy.
+- DESIGN GROOVES ARE ALLOWED when they make the design better: a few crisp STRAIGHT V-grooves dividing a panel, shadow gaps between panels, reeded edge strips. Grooves are cuts INTO the material — their depth shows the same material — and the flat areas between them stay exactly like the sample. Use ONE groove language per surface, never busy.
+- A FLAT sample must stay FLAT: never route outlines, pill / oval / square shapes, raised or sunken panels, or anything that looks embossed, carved or quilted into it. A real frame around a separate inset panel is joinery and is fine; a shape pressed or routed into one board is not. (Only the door scene may use flowing groove lines.)
 - Fluting, reeding and carving are also welcome on everything that is NOT the customer's material (cornices, frames, plinths, glass, tiles).
 - 3D / TEXTURED SAMPLES (carved tiles, relief, fluting, weave): the sample's own relief IS the design. Clad simple, flat, full-size panels with it and repeat its modules at the sample's real size, keeping their exact shape, depth and grain direction — never reshape them into pillows, domes or bigger blocks, and never add another panel design (arches, pill panels, grooves) on top. This overrides any panel-design option in the scene.
 - Think like a joiner using the real board: design the unit around the material, never repaint it."""

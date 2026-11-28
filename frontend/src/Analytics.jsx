@@ -194,17 +194,12 @@ export default function Analytics() {
           <div>
             <h3 className="font-display text-[15px] font-bold text-heda-ink">Spend overview</h3>
             <p className="text-[11.5px] text-heda-mute">
-              Estimated AI cost in Indian Rupees ·{" "}
-              {spend
-                ? `${formatINR(spend.cost_per_render_inr)} per render @ ₹${spend.fx_rate_inr_per_usd}/USD`
-                : "—"}
+              Exact Google charges, worked out from the token counts Google returns on every call ·
+              {spend ? ` incl. ${spend.gst_pct}% GST @ ₹${spend.fx_rate_inr_per_usd}/USD` : ""}
             </p>
             {spend?.tracking_since && (
-              <p
-                data-testid="spend-tracking-since"
-                className="mt-0.5 text-[11.5px] text-heda-mute"
-              >
-                Real model-call metering since {spend.tracking_since}. Earlier spend is not counted.
+              <p data-testid="spend-tracking-since" className="mt-0.5 text-[11.5px] text-heda-mute">
+                Metering since {spend.tracking_since}. Google&apos;s billing page remains the final word.
               </p>
             )}
           </div>
@@ -230,23 +225,44 @@ export default function Analytics() {
             testId="spend-all"
           />
         </div>
+        {spend?.per_action && (
+          <div className="grid grid-cols-1 gap-3 px-4 pb-4 sm:grid-cols-3">
+            {[
+              ["render", "Per render"],
+              ["edit", "Per edit"],
+              ["voice", "Per voice note"],
+            ].map(([k, label]) => {
+              const m = spend.per_action.this_month[k] || {};
+              const a = spend.per_action.all_time[k] || {};
+              const avg = m.count ? m.avg_inr : a.avg_inr;
+              return (
+                <div key={k} data-testid={`cost-${k}`} className="rounded-xl border border-heda-line bg-white p-3">
+                  <div className="text-[10.5px] font-semibold uppercase tracking-wider text-heda-mute">{label}</div>
+                  <div className="mt-1 font-display text-xl font-bold tabular-nums text-heda-ink">
+                    {avg ? formatINR(avg) : "—"}
+                  </div>
+                  <div className="text-[11px] text-heda-mute">
+                    {m.count || 0} this month · {formatINR(m.total_inr || 0)} · {a.count || 0} all time
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-heda-line bg-heda-cream/40 px-5 py-2 text-[11px] text-heda-mute">
-          <span className="inline-flex items-center gap-1">
-            <Receipt size={11} /> Avg per render:{" "}
-            <span className="font-bold text-heda-ink">
-              {spend ? formatINR(spend.avg_cost_per_render_inr) : "—"}
+          {spend?.this_month && (
+            <span className="inline-flex items-center gap-1">
+              <Receipt size={11} /> Lost to failed / timed-out calls this month:{" "}
+              <span className="font-bold text-heda-ink">{formatINR(spend.this_month.wasted_inr)}</span>
             </span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Wallet size={11} /> FX rate:{" "}
-            <span className="font-bold text-heda-ink">
-              ₹{spend?.fx_rate_inr_per_usd ?? "—"}/USD
+          )}
+          {spend?.rate_card?.map((r) => (
+            <span key={r.model} className="inline-flex items-center gap-1">
+              <Wallet size={11} /> {r.label}: <span className="font-bold text-heda-ink">{formatINR(r.per_image_inr)}</span>
             </span>
-          </span>
-          <span className="text-heda-mute/80">
-            Per-render cost is configurable in backend env (RENDER_COST_USD, USD_TO_INR).
-          </span>
+          ))}
         </div>
+        <BillingSettings spend={spend} onSaved={load} />
       </div>
 
       {/* Monthly trend chart */}
@@ -290,8 +306,7 @@ export default function Analytics() {
                     : s.total > 0
                       ? "#8C9A5F"
                       : "#E8E1D0";
-                  const inrPerRender = spend?.cost_per_render_inr || 0;
-                  const monthInr = (s.total || 0) * inrPerRender;
+                  const monthInr = s.spend_inr || 0;
                   return (
                     <div
                       key={`${s.year}-${s.month}`}
@@ -352,6 +367,77 @@ function KPI({ label, value, icon, accent, testId }) {
         </span>
       </div>
       <div className="mt-2 font-display text-3xl font-bold tabular-nums text-heda-ink">{value}</div>
+    </div>
+  );
+}
+
+function BillingSettings({ spend, onSaved }) {
+  const [fx, setFx] = useState("");
+  const [gst, setGst] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    if (spend) {
+      setFx(String(spend.fx_rate_inr_per_usd ?? ""));
+      setGst(String(spend.gst_pct ?? ""));
+    }
+  }, [spend]);
+
+  const save = async () => {
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch(`${API}/settings/billing`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ fx_inr_per_usd: Number(fx), gst_pct: Number(gst) }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.detail || "Save failed");
+      setMsg("Saved");
+      onSaved();
+    } catch (e) {
+      setMsg(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-heda-line px-5 py-2.5 text-[11.5px] text-heda-mute">
+      <span className="font-semibold text-heda-ink/80">Rupee conversion:</span>
+      <label className="inline-flex items-center gap-1">
+        ₹
+        <input
+          data-testid="fx-input"
+          value={fx}
+          onChange={(e) => setFx(e.target.value)}
+          inputMode="decimal"
+          className="w-16 rounded-md border border-heda-line px-2 py-1 text-heda-ink outline-none focus:border-heda-gold"
+        />
+        per USD
+      </label>
+      <label className="inline-flex items-center gap-1">
+        GST
+        <input
+          data-testid="gst-input"
+          value={gst}
+          onChange={(e) => setGst(e.target.value)}
+          inputMode="decimal"
+          className="w-12 rounded-md border border-heda-line px-2 py-1 text-heda-ink outline-none focus:border-heda-gold"
+        />
+        %
+      </label>
+      <button
+        onClick={save}
+        disabled={busy}
+        className="rounded-full bg-heda-ink px-3 py-1 text-[11px] font-semibold text-white disabled:opacity-40"
+      >
+        {busy ? "Saving…" : "Save"}
+      </button>
+      <span>Use the rate on your card / bank statement for the Google charge.</span>
+      {msg && <span className="font-semibold text-heda-ink">{msg}</span>}
     </div>
   );
 }
