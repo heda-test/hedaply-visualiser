@@ -1,0 +1,10 @@
+fastapi==0.110.1
+python-dotenv==1.0.1
+pydantic==2.9.2
+motor==3.6.0
+pymongo==4.9.2
+bcrypt==4.2.0
+PyJWT==2.9.0
+Pillow==11.0.0
+google-genai==1.71.0
+python-multipart==0.0.12
