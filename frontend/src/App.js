@@ -58,12 +58,16 @@ const SCENE_ICON = {
   "bedroom-door": DoorClosed,
 };
 
-const STYLES = [
-  { id: "modern", label: "Modern", icon: Diamond },
-  { id: "traditional", label: "Traditional", icon: Gem },
-  { id: "minimal", label: "Minimal", icon: Circle },
-  { id: "aesthetic", label: "Aesthetic", icon: Star },
+// Styles are admin-editable (Admin → Prompts → Design styles) and loaded
+// from /api/styles. These are only the fallback if that call fails.
+const DEFAULT_STYLES = [
+  { id: "modern", label: "Modern" },
+  { id: "traditional", label: "Traditional" },
+  { id: "minimal", label: "Minimal" },
+  { id: "aesthetic", label: "Aesthetic" },
 ];
+const STYLE_ICONS = { modern: Diamond, traditional: Gem, minimal: Circle, aesthetic: Star };
+const STYLE_ICON_CYCLE = [Diamond, Gem, Circle, Star, Sparkles, Palette, Lamp, Sofa, Frame, Layers];
 
 // Warm, reassuring messages shown while we wait for the render to land in the
 // gallery after a slow-proxy timeout. Rotates every ~4 s so the user feels we're
@@ -625,11 +629,11 @@ function ProductSamples({ products, onAdd, onRemove, onSetMain, onSetScale, onOp
 }
 
 /* ---------------------------- STYLES ------------------------------ */
-function StyleGrid({ selected, onToggle }) {
+function StyleGrid({ styles, selected, onToggle }) {
   return (
     <div data-testid="style-grid" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {STYLES.map((s) => {
-        const Icon = s.icon;
+      {styles.map((s, i) => {
+        const Icon = STYLE_ICONS[s.id] || STYLE_ICON_CYCLE[i % STYLE_ICON_CYCLE.length];
         const active = selected.includes(s.id);
         return (
           <button
@@ -1200,6 +1204,7 @@ export default function App() {
   const [sitePins, setSitePins] = useState([]); // [{letter, x, y, id}] — surface markers on site image
   const [cameraTarget, setCameraTarget] = useState("product"); // "product" | "site"
   const [selectedStyles, setSelectedStyles] = useState([]);
+  const [styleOptions, setStyleOptions] = useState(DEFAULT_STYLES);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState(null);
@@ -1243,6 +1248,19 @@ export default function App() {
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    fetch(`${API}/styles`, { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((list) => {
+        if (Array.isArray(list) && list.length) {
+          setStyleOptions(list);
+          const ids = new Set(list.map((x) => x.id));
+          setSelectedStyles((prev) => prev.filter((id) => ids.has(id)));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const toggleStyle = (id) =>
@@ -1522,7 +1540,7 @@ export default function App() {
                 Design Style{" "}
                 <span className="text-heda-mute">(optional - select one or more)</span>
               </div>
-              <StyleGrid selected={selectedStyles} onToggle={toggleStyle} />
+              <StyleGrid styles={styleOptions} selected={selectedStyles} onToggle={toggleStyle} />
             </div>
 
             {error && (

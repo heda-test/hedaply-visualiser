@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Pin,
   PinOff,
+  FileText,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Lightbox from "./Lightbox";
@@ -29,6 +30,7 @@ import { useAuth, authHeaders } from "./auth";
 import { useCreditAlert } from "./CreditAlert";
 import Analytics from "./Analytics";
 import Sessions from "./Sessions";
+import Prompts from "./Prompts";
 
 const API = `${(process.env.REACT_APP_BACKEND_URL || "").replace(/\/+$/, "")}/api`;
 
@@ -1417,6 +1419,21 @@ export default function Admin() {
               )}
             </button>
             <button
+              data-testid="tab-prompts"
+              onClick={() => setTab("prompts")}
+              className={[
+                "relative shrink-0 px-3 py-2.5 text-[13px] font-semibold transition",
+                tab === "prompts" ? "text-heda-ink" : "text-heda-mute hover:text-heda-ink",
+              ].join(" ")}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <FileText size={13} /> Prompts
+              </span>
+              {tab === "prompts" && (
+                <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-heda-gold" />
+              )}
+            </button>
+            <button
               data-testid="tab-sessions"
               onClick={() => setTab("sessions")}
               className={[
@@ -1453,6 +1470,7 @@ export default function Admin() {
       <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
         {tab === "gallery" && <GalleryView user={user} ttlDays={ttlDays} />}
         {tab === "analytics" && user.role === "owner" && <Analytics />}
+        {tab === "prompts" && user.role === "owner" && <Prompts />}
         {tab === "sessions" && user.role === "owner" && <Sessions />}
         {tab === "users" && user.role === "owner" && <UsersView />}
       </main>
