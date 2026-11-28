@@ -396,7 +396,7 @@ function StylesEditor({ styles, modified, onSaved, onDirtyChange }) {
   };
 
   const reset = async () => {
-    if (!window.confirm("Reset styles to the original four (Modern, Traditional, Minimal, Aesthetic)?")) return;
+    if (!window.confirm("Reset styles to the defaults (European, Minimal, Maximalist, Japandi, Contemporary Indian, Hotel Luxe)?")) return;
     setBusy(true);
     try {
       await api("/prompts/reset", { method: "POST", body: JSON.stringify({ kind: "styles" }) });
@@ -423,7 +423,7 @@ function StylesEditor({ styles, modified, onSaved, onDirtyChange }) {
         </span>
       </div>
       <p className="mb-4 text-[12px] leading-snug text-heda-mute">
-        These are the style buttons staff see under &quot;Design Style&quot;. The <b>name</b> is the button label;
+        These are the style buttons staff see under &quot;Design Style&quot; (they pick one). The <b>name</b> is the button label;
         the <b>description</b> is what the AI is told when that style is picked. Up to 10 styles.
       </p>
       <div className="space-y-3">

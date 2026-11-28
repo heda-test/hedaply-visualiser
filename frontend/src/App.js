@@ -61,12 +61,21 @@ const SCENE_ICON = {
 // Styles are admin-editable (Admin → Prompts → Design styles) and loaded
 // from /api/styles. These are only the fallback if that call fails.
 const DEFAULT_STYLES = [
-  { id: "modern", label: "Modern" },
-  { id: "traditional", label: "Traditional" },
+  { id: "european", label: "European" },
   { id: "minimal", label: "Minimal" },
-  { id: "aesthetic", label: "Aesthetic" },
+  { id: "maximalist", label: "Maximalist" },
+  { id: "japandi", label: "Japandi" },
+  { id: "contemporary-indian", label: "Contemporary Indian" },
+  { id: "hotel-luxe", label: "Hotel Luxe" },
 ];
-const STYLE_ICONS = { modern: Diamond, traditional: Gem, minimal: Circle, aesthetic: Star };
+const STYLE_ICONS = {
+  european: Gem,
+  minimal: Circle,
+  maximalist: Palette,
+  japandi: Lamp,
+  "contemporary-indian": Star,
+  "hotel-luxe": Diamond,
+};
 const STYLE_ICON_CYCLE = [Diamond, Gem, Circle, Star, Sparkles, Palette, Lamp, Sofa, Frame, Layers];
 
 // Warm, reassuring messages shown while we wait for the render to land in the
@@ -631,7 +640,7 @@ function ProductSamples({ products, onAdd, onRemove, onSetMain, onSetScale, onOp
 /* ---------------------------- STYLES ------------------------------ */
 function StyleGrid({ styles, selected, onToggle }) {
   return (
-    <div data-testid="style-grid" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div data-testid="style-grid" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {styles.map((s, i) => {
         const Icon = STYLE_ICONS[s.id] || STYLE_ICON_CYCLE[i % STYLE_ICON_CYCLE.length];
         const active = selected.includes(s.id);
@@ -1263,10 +1272,9 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  // One design style at a time — tap again to clear.
   const toggleStyle = (id) =>
-    setSelectedStyles((prev) =>
-      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
-    );
+    setSelectedStyles((prev) => (prev.includes(id) ? [] : [id]));
 
   const addProducts = (imgs) =>
     setProducts((prev) => {
@@ -1538,7 +1546,7 @@ export default function App() {
             <div className="mt-7">
               <div className="mb-3 text-[14px] text-heda-ink/90">
                 Design Style{" "}
-                <span className="text-heda-mute">(optional - select one or more)</span>
+                <span className="text-heda-mute">(optional — pick one)</span>
               </div>
               <StyleGrid styles={styleOptions} selected={selectedStyles} onToggle={toggleStyle} />
             </div>
