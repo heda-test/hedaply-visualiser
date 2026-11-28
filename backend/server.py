@@ -829,11 +829,11 @@ DEFAULT_STYLES = [
         "flush handleless or sculpted half-moon / scalloped handles, arched or pill-shaped insets, plaster / limewash walls, "
         "rounded edges, integrated lit niches, very few props, generous empty space.")},
     {"id": "maximalist", "label": "Maximalist", "prompt": (
-        "MAXIMALIST — bold, layered and collected, loud but curated: pattern on pattern in rugs, upholstery, cushions, art and "
-        "ONE feature wall that is not the customer's material (botanical / chinoiserie mural, tapestry or patterned wallpaper); "
-        "2–3 saturated accent colours chosen to FLATTER the customer's materials; animal-print or flame-stitch accents; curvy "
-        "forms — wavy and scalloped headboards, arches with bobbin / bead trim, round and pill shapes; statement lighting "
-        "(glass-bubble or sculptural pendants), quirky ceramics, stacked books, patterned poufs. Warm, moody lamp light.")},
+        "MAXIMALIST — layered and collected, loud but curated: pattern on pattern in cushions, throws, poufs, art, lamps and "
+        "sculptural bedside tables / side tables (inlaid, scalloped, wavy); rich colour in those small and medium pieces, chosen "
+        "to FLATTER the customer's materials; big pieces (bed, headboard, sofa) in tonal, complementary colours with curvy forms — "
+        "wavy and scalloped silhouettes, bobbin / bead trims; at most ONE muted mural or tapestry wall that is not the customer's "
+        "material; statement lighting (glass-bubble or sculptural pendants), quirky ceramics, stacked books. Warm, moody lamp light.")},
     {"id": "japandi", "label": "Japandi", "prompt": (
         "JAPANDI — Japanese calm meets Scandinavian warmth: oatmeal / stone / warm white backdrop, light-to-mid oak, grid / "
         "shoji-style timber screens, woven rattan pendants, low deep seating, handmade stoneware, dried grasses, linen, "
@@ -951,8 +951,9 @@ def build_prompt(
 
         if scale == "cutout":
             scale_notes.append(
-                f"- Image #{idx} is a small swatch (~4×4 in) at TRUE scale → repeat its texture seamlessly across every panel "
-                f"like a real 8×4 ft sheet; keep grain density and figure size exactly as in the swatch; never blow it up into one giant motif."
+                f"- Image #{idx} is a real sample piece photographed close up → judge its real size from clues in the photo "
+                f"(a hand, a frame, the number of tiles / grooves; samples are usually 15–45 cm wide) and keep every pattern element — "
+                f"tiles, grooves, grain, figure — at that SAME real-world size on the furniture, repeated seamlessly. Never enlarge the pattern."
             )
         else:
             scale_notes.append(

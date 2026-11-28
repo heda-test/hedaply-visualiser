@@ -58,7 +58,7 @@ DEFAULT_SCENE_PROMPTS = {
         "(c) a tall central panel with a rounded top, flanked by narrower side panels; "
         "(d) panels divided by crisp V-grooves into a calm grid. "
         "A warm hidden light line washes the panels from above or from behind the headboard.\n"
-        "THE BED: a low upholstered bed with a sculpted headboard (wavy, scalloped or rounded) in a fabric that contrasts with the wall; "
+        "THE BED: a low upholstered bed with a sculpted headboard (wavy, scalloped or rounded); keep the headboard LOW (top ≤ 1.1 m from the floor) so most of the material wall stays visible, in a fabric tone that complements the wall; "
         "layered bedding; two bedside tables with lamps or hanging pendants.\n"
         "CUSTOMER MATERIAL: MAIN = the feature-wall panels. ACCENT = side wing panels, a horizontal band, the panel trim or the bedside tables.\n"
         "KEEP CLEAR: absolutely nothing hangs on the material wall — no art, mirror, frame or shelf."
@@ -103,7 +103,7 @@ DEFAULT_SCENE_PROMPTS = {
         "IN ONE FRAME: a king bed against a panelled feature wall, a full-height wardrobe on the side wall, and a slim dressing console.\n"
         "DESIGN: the bed wall and the wardrobe share ONE design language — framed or pill-inset panels, or panels divided by crisp V-grooves. "
         "The wardrobe has designed handles (long bars, half-moon or bobbin pulls) and one backlit niche or fluted-glass bay.\n"
-        "THE BED: a low upholstered bed with a sculpted headboard (wavy, scalloped or rounded) in a contrasting fabric, layered bedding, bedside tables with lamps.\n"
+        "THE BED: a low upholstered bed with a sculpted headboard (wavy, scalloped or rounded), kept low (≤ 1.1 m) in a fabric tone that complements the materials; layered bedding; bedside tables with lamps.\n"
         "CUSTOMER MATERIAL: MAIN = wardrobe shutters + bed-wall panels. ACCENT = the wardrobe loft or insets, the bedside tables or the dressing console.\n"
         "KEEP CLEAR: nothing on the material surfaces — no art on the bed wall, no mirror on the shutters."
     ),
@@ -197,9 +197,11 @@ DEFAULT_LOOK = (
 
 PALETTE_RULES = """PALETTE — THE CUSTOMER'S MATERIALS ARE THE HERO:
 - Build the room's colours FROM the customer's samples. Walls, ceiling, mouldings and other large surfaces are calm neutrals that flatter them: warm white, cream, greige, soft stone, or a pale tint of a sample's own tone.
-- Never introduce a new strong colour (green, blue, red, etc.) on any wall, ceiling, panelling or large surface that is not one of the customer's materials.
-- Colour from the design style goes only into small and soft things: cushions, a throw, flowers, a vase, art, a rug, one upholstered piece.
-- Maximalist is the only exception: pattern and colour may also cover ONE wall that is not the customer's material — still in tones chosen to flatter the customer's materials, never to out-shout them."""
+- BIG FURNITURE COMPLEMENTS TOO: the bed and headboard, sofa, large chairs, curtains and big rugs use tones that sit close to the customer's materials (lighter, darker or warmer versions of them, or soft neutrals) — never a large saturated block that pulls the eye away.
+- Strong colour and bold pattern from the design style go only into small and medium things: cushions, throws, a vase, flowers, art, poufs, bedside tables, lamps.
+- Never introduce a new strong colour (green, blue, red, rust, etc.) on any wall, ceiling, panelling or large piece of furniture.
+- Maximalist exception: pattern may also cover ONE wall that is not the customer's material — kept tonal and muted, in colours drawn from the samples.
+- Test: the first thing the eye lands on must be the customer's material."""
 
 
 MATERIAL_RULES = """FIDELITY:
@@ -208,4 +210,5 @@ The attached sample images ARE the customer's real products.
 - Never change the sample into a different texture: no fluting, carving, 3D relief or embossing ACROSS the whole surface unless the sample itself has it.
 - DESIGN GROOVES ARE ALLOWED when they make the design better: a few crisp V-grooves dividing a panel, routed groove lines on a door, shadow gaps between panels, reeded edge strips. Grooves are cuts INTO the material — their depth shows the same material — and the flat areas between them stay exactly like the sample. Use ONE groove language per surface, never busy.
 - Fluting, reeding and carving are also welcome on everything that is NOT the customer's material (cornices, frames, plinths, glass, tiles).
+- 3D / TEXTURED SAMPLES (carved tiles, relief, fluting, weave): the sample's own relief IS the design. Clad simple, flat, full-size panels with it and repeat its modules at the sample's real size, keeping their exact shape, depth and grain direction — never reshape them into pillows, domes or bigger blocks, and never add another panel design (arches, pill panels, grooves) on top. This overrides any panel-design option in the scene.
 - Think like a joiner using the real board: design the unit around the material, never repaint it."""
