@@ -2080,9 +2080,31 @@ Think like a retoucher applying one targeted brush, not a designer redoing the r
 @api_router.post("/auth/login")
 async def auth_login(payload: LoginRequest, request: Request):
     email = payload.email.strip().lower()
+    client_ip = (
+        request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        or (request.client.host if request.client else "")
+    )[:64]
+    # Brute-force guard: 8 wrong passwords per email, or 30 per IP, in 15 min.
+    window = datetime.now(timezone.utc) - timedelta(minutes=15)
+    try:
+        fails_email = await db.login_failures.count_documents({"email": email, "at": {"$gte": window}})
+        fails_ip = await db.login_failures.count_documents({"ip": client_ip, "at": {"$gte": window}}) if client_ip else 0
+    except Exception:  # noqa: BLE001
+        fails_email = fails_ip = 0
+    if fails_email >= 8 or fails_ip >= 30:
+        raise HTTPException(status_code=429, detail="Too many wrong attempts. Please wait 15 minutes and try again.")
+
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(payload.password, user["password_hash"]):
+        try:
+            await db.login_failures.insert_one({"email": email, "ip": client_ip, "at": datetime.now(timezone.utc)})
+        except Exception:  # noqa: BLE001
+            pass
         raise HTTPException(status_code=401, detail="Invalid email or password")
+    try:
+        await db.login_failures.delete_many({"email": email})
+    except Exception:  # noqa: BLE001
+        pass
 
     jti = str(uuid.uuid4())
     ua = request.headers.get("user-agent", "")
@@ -3024,6 +3046,8 @@ async def _setup_db() -> None:
     await db.sessions.create_index("user_id")
     await db.sessions.create_index("expires_at", expireAfterSeconds=0)
     await db.prompt_history.create_index([("kind", 1), ("key", 1), ("saved_at", -1)])
+    await db.login_failures.create_index("at", expireAfterSeconds=60 * 30)
+    await db.login_failures.create_index("email")
 
     owner_email = (os.environ.get("OWNER_EMAIL") or "").strip().lower()
     owner_password = os.environ.get("OWNER_PASSWORD")
