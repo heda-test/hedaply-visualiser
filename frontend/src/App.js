@@ -59,6 +59,19 @@ const SCENE_ICON = {
   "bedroom-door": DoorClosed,
 };
 
+// Shown instantly on load (no waiting for the server); refreshed from /api/scenes.
+const DEFAULT_SCENES = [
+  { id: "wardrobe", name: "Wardrobe" },
+  { id: "kitchen", name: "Kitchen" },
+  { id: "bed-back", name: "Bed Back Panel" },
+  { id: "tv-unit", name: "TV Unit" },
+  { id: "home-theater", name: "Home Theater" },
+  { id: "living-room", name: "Living Room" },
+  { id: "bedroom", name: "Bedroom" },
+  { id: "ceiling", name: "Ceiling" },
+  { id: "doors", name: "Doors" },
+];
+
 // Styles are admin-editable (Admin → Prompts → Design styles) and loaded
 // from /api/styles. These are only the fallback if that call fails.
 const DEFAULT_STYLES = [
@@ -407,7 +420,7 @@ function SiteSample({ site, onSet, onClear, onOpenCamera }) {
               <Camera size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[14px] font-semibold text-heda-ink">See it in your own room</div>
+              <div className="text-[14px] font-semibold text-heda-ink">See it in your own room <span className="font-normal text-heda-mute">(optional)</span></div>
               <div className="mt-0.5 text-[11.5px] leading-snug text-heda-mute">
                 Take a photo of the real site — a half-done room, a bare wall, open carcasses — and
                 we&apos;ll finish it with your chosen materials.
@@ -1207,8 +1220,8 @@ function Preview({
 export default function App() {
   const { user, logout } = useAuth();
   const { triggerCreditAlert, clearCreditAlert } = useCreditAlert();
-  const [scenes, setScenes] = useState([]);
-  const [sceneId, setSceneId] = useState(null);
+  const [scenes, setScenes] = useState(DEFAULT_SCENES);
+  const [sceneId, setSceneId] = useState(DEFAULT_SCENES[0].id);
   const [products, setProducts] = useState([]);
   const [siteImage, setSiteImage] = useState(null);
   const [sitePins, setSitePins] = useState([]); // [{letter, x, y, id}] — surface markers on site image
@@ -1251,10 +1264,12 @@ export default function App() {
       try {
         const res = await fetch(`${API}/scenes`);
         const data = await res.json();
-        setScenes(data);
-        if (data.length && !sceneId) setSceneId(data[0].id);
+        if (Array.isArray(data) && data.length) {
+          setScenes(data);
+          setSceneId((cur) => (data.some((s) => s.id === cur) ? cur : data[0].id));
+        }
       } catch {
-        setError("Unable to reach backend.");
+        /* keep the built-in scene list */
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1331,6 +1346,28 @@ export default function App() {
     a.click();
     a.remove();
   };
+
+  // "New design" — clean slate for the next customer, no page refresh.
+  const startNewDesign = useCallback(() => {
+    setProducts([]);
+    setSiteImage(null);
+    setSitePins([]);
+    setSelectedStyles([]);
+    setImage(null);
+    setImageId(null);
+    setVariations(null);
+    setVariationsError("");
+    setError("");
+    setErrorIsRecoverable(false);
+    setNetworkSlow(false);
+    setShowLightbox(false);
+    setSceneId(DEFAULT_SCENES[0].id);
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      window.scrollTo(0, 0);
+    }
+  }, []);
 
   const handleGenerate = useCallback(async () => {
     setError("");
@@ -1489,40 +1526,43 @@ export default function App() {
             data-testid="controls-card"
             className="rounded-3xl bg-white p-5 shadow-[0_1px_0_rgba(0,0,0,0.02),0_10px_30px_-20px_rgba(0,0,0,0.15)] ring-1 ring-heda-line/70 md:p-7"
           >
-            <div className="mb-5 flex items-center gap-2">
-              <Sparkles size={18} className="text-heda-gold" />
-              <h2 className="font-display text-[20px] font-bold text-heda-ink">
-                Create Design
-              </h2>
+            <div className="mb-5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles size={18} className="text-heda-gold" />
+                <h2 className="font-display text-[20px] font-bold text-heda-ink">
+                  Create Design
+                </h2>
+              </div>
+              <button
+                type="button"
+                data-testid="new-design-btn"
+                onClick={startNewDesign}
+                disabled={loading || variations === "loading"}
+                className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-heda-ink shadow-sm transition hover:border-heda-gold hover:text-heda-gold disabled:opacity-40"
+                title="Clear everything for the next customer"
+              >
+                <RefreshCw size={13} /> New design
+              </button>
             </div>
 
             <div className="hairline mb-5" />
 
-            {/* When a site image is present, the scene picker is irrelevant
-                — the room geometry is already in the photo. Dim + disable it
-                so staff understands and doesn't waste a click. */}
-            <SiteSample
-              site={siteImage}
-              onSet={(img) => { setSiteImage(img); setSitePins([]); }}
-              onClear={() => { setSiteImage(null); setSitePins([]); }}
-              onOpenCamera={() => {
-                setCameraTarget("site");
-                setCameraOpen(true);
-              }}
-            />
+            <div className="mb-3 text-[14px] text-heda-ink/90">
+              {siteImage ? "What are you designing in this room?" : "Choose a scene"}
+            </div>
+            <SceneGrid scenes={scenes} value={sceneId} onChange={setSceneId} />
 
-            {siteImage ? (
-              <div className="rounded-xl bg-heda-cream px-3 py-2 text-[11.5px] text-heda-mute">
-                Scene picker not needed — your site photo is the scene.
-              </div>
-            ) : (
-              <>
-                <div className="mb-3 text-[14px] text-heda-ink/90">
-                  Or pick a showroom scene
-                </div>
-                <SceneGrid scenes={scenes} value={sceneId} onChange={setSceneId} />
-              </>
-            )}
+            <div className="mt-6">
+              <SiteSample
+                site={siteImage}
+                onSet={(img) => { setSiteImage(img); setSitePins([]); }}
+                onClear={() => { setSiteImage(null); setSitePins([]); }}
+                onOpenCamera={() => {
+                  setCameraTarget("site");
+                  setCameraOpen(true);
+                }}
+              />
+            </div>
 
             <div className="mt-7">
               <ProductSamples

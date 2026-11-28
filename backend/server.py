@@ -1177,8 +1177,10 @@ SCALE:
 {scale_block}"""
 
     if has_site:
+        unit_name = next((sc["name"] for sc in SCENES if sc["id"] == scene_id), "")
+        unit_line = f"WHAT IS BEING DESIGNED IN THIS ROOM: {unit_name} — apply the materials to that unit / surface.\n" if unit_name else ""
         return f"""## THE CUSTOMER'S ROOM (Image #1)
-{site_block}
+{unit_line}{site_block}
 {pin_block}
 
 {materials}
