@@ -190,9 +190,16 @@ DEFAULT_PROP_SETS = {
 
 
 DEFAULT_LOOK = (
-    "DEFAULT LOOK (no design style chosen): warm, curated and editorial — walnut, oak and cream plaster, "
-    "one deep accent colour (oxblood or olive), brushed brass, soft curves, layered warm light."
+    "DEFAULT LOOK (no design style chosen): warm, curated and editorial — warm white / cream plaster backdrop, "
+    "natural oak or stone floor, brushed brass, soft curves, layered warm light; one small accent colour in cushions or flowers."
 )
+
+
+PALETTE_RULES = """PALETTE — THE CUSTOMER'S MATERIALS ARE THE HERO:
+- Build the room's colours FROM the customer's samples. Walls, ceiling, mouldings and other large surfaces are calm neutrals that flatter them: warm white, cream, greige, soft stone, or a pale tint of a sample's own tone.
+- Never introduce a new strong colour (green, blue, red, etc.) on any wall, ceiling, panelling or large surface that is not one of the customer's materials.
+- Colour from the design style goes only into small and soft things: cushions, a throw, flowers, a vase, art, a rug, one upholstered piece.
+- Maximalist is the only exception: pattern and colour may also cover ONE wall that is not the customer's material — still in tones chosen to flatter the customer's materials, never to out-shout them."""
 
 
 MATERIAL_RULES = """FIDELITY:

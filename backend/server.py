@@ -815,50 +815,49 @@ async def _gemini_direct_image(
         raise
 
 
-from prompt_defaults import DEFAULT_SCENE_PROMPTS, DEFAULT_PROP_SETS, DEFAULT_LOOK, MATERIAL_RULES  # noqa: E402
+from prompt_defaults import DEFAULT_SCENE_PROMPTS, DEFAULT_PROP_SETS, DEFAULT_LOOK, MATERIAL_RULES, PALETTE_RULES  # noqa: E402
 
 
 DEFAULT_STYLES = [
     {"id": "european", "label": "European", "prompt": (
-        "EUROPEAN classic — old-world elegance: framed panel walls with fine mouldings, cornices or coffered ceiling, "
-        "parquet (chevron / herringbone / Versailles) floors, arched openings; palette of deep walnut / espresso, sage or olive, "
-        "antique gold, cream, with a rich marble accent; tapestry, toile or verdure landscape panels and Persian rugs; "
-        "pleated or paper chandeliers, ceramic table lamps, velvet ottomans, aged brass hardware. Timeless, layered, warm.")},
+        "EUROPEAN classic — old-world elegance in the DETAILS: fine wall mouldings and cornices painted in the same calm "
+        "warm white / cream as the wall, arched openings, parquet (chevron / herringbone) floor; antique-brass hardware; "
+        "pleated or paper chandeliers, ceramic table lamps, velvet ottomans, a Persian rug, a marble-topped side table. "
+        "Timeless, layered, warm — colour stays quiet so the customer's material leads.")},
     {"id": "minimal", "label": "Minimal", "prompt": (
-        "MINIMAL — soft, tonal and calm: beige / greige / warm white palette, interest comes from curves and texture not colour; "
+        "MINIMAL — soft, tonal and calm: warm white / beige / greige backdrop, interest comes from curves and texture not colour; "
         "flush handleless or sculpted half-moon / scalloped handles, arched or pill-shaped insets, plaster / limewash walls, "
         "rounded edges, integrated lit niches, very few props, generous empty space.")},
     {"id": "maximalist", "label": "Maximalist", "prompt": (
-        "MAXIMALIST — bold, layered and collected, loud but curated: 2–3 saturated colours (oxblood / burgundy, olive, mustard, "
-        "blush pink, teal or emerald) over a dark walnut base; pattern on pattern — botanical or chinoiserie murals, tapestry, "
-        "animal print (cheetah, zebra), geometric wallpaper, kilim / Persian rugs, flame-stitch upholstery; curvy forms — wavy and "
-        "scalloped headboards, arches with bobbin / bead trim, round and pill shapes, fluted furniture; statement lighting "
+        "MAXIMALIST — bold, layered and collected, loud but curated: pattern on pattern in rugs, upholstery, cushions, art and "
+        "ONE feature wall that is not the customer's material (botanical / chinoiserie mural, tapestry or patterned wallpaper); "
+        "2–3 saturated accent colours chosen to FLATTER the customer's materials; animal-print or flame-stitch accents; curvy "
+        "forms — wavy and scalloped headboards, arches with bobbin / bead trim, round and pill shapes; statement lighting "
         "(glass-bubble or sculptural pendants), quirky ceramics, stacked books, patterned poufs. Warm, moody lamp light.")},
     {"id": "japandi", "label": "Japandi", "prompt": (
-        "JAPANDI — Japanese calm meets Scandinavian warmth: light-to-mid oak, grid / shoji-style timber screens, woven rattan "
-        "pendants, low deep seating, oatmeal and stone palette with one muted accent (olive or mustard), handmade stoneware, "
-        "dried grasses, linen, slate or pale oak floors, soft daylight, uncluttered and natural.")},
+        "JAPANDI — Japanese calm meets Scandinavian warmth: oatmeal / stone / warm white backdrop, light-to-mid oak, grid / "
+        "shoji-style timber screens, woven rattan pendants, low deep seating, handmade stoneware, dried grasses, linen, "
+        "soft daylight, uncluttered and natural; any accent colour only in a cushion or vase.")},
     {"id": "contemporary-indian", "label": "Contemporary Indian", "prompt": (
-        "CONTEMPORARY INDIAN — modern Indian luxury, rooted in craft but clean-lined: jaali lattice screens, carved square or "
-        "coffered wood panels, cane / rattan insets in walnut or teak frames, hand-painted botanical panels, wavy upholstered "
-        "headboards, turned-wood and bobbin details; palette of kumkum red / maroon, cream, teak and brass; block-print and "
-        "floral textiles, brass lamps, Indian rugs.")},
+        "CONTEMPORARY INDIAN — modern Indian luxury, rooted in craft but clean-lined: jaali lattice screens, cane / rattan insets "
+        "in slim frames, turned-wood and bobbin details, wavy upholstered headboards, brass lamps and hardware; cream / warm "
+        "white backdrop with kumkum red or maroon ONLY in textiles — block-print and floral cushions, poufs, an Indian rug.")},
     {"id": "hotel-luxe", "label": "Hotel Luxe", "prompt": (
-        "HOTEL LUXE — five-star suite: full-height panelled or carved wood walls with recessed warm back-lighting, symmetrical "
-        "layout, dark moody palette (chocolate, walnut, taupe, cream) with one rose or red accent, pill / oval relief panels, "
-        "linear ceiling light slots, sculptural paper floor lamps, paired upholstered benches, velvet and bouclé, high-gloss "
-        "stone accents. Quiet, expensive, perfectly lit.")},
+        "HOTEL LUXE — five-star suite: symmetrical layout, recessed warm back-lighting and linear ceiling light slots, low-key "
+        "moody lighting, calm taupe / cream backdrop, sculptural paper floor lamps, paired upholstered benches, velvet and "
+        "bouclé, a polished stone accent piece. Quiet, expensive, perfectly lit.")},
 ]
 
 DEFAULT_BLOCKS = {
     "material_rules": MATERIAL_RULES,
     "default_look": DEFAULT_LOOK,
+    "palette_rules": PALETTE_RULES,
     "combination_rules": 'COMBINATION RULES:\n- The MAIN material must be the dominant, unmistakable surface of the frame. Supporting elements (glass, mirror, open shelves, stone) stay secondary and smaller.\n- Every supplied material MUST be clearly visible — no accent reduced to a hairline or background sliver.\n- Goal: the viewer instantly understands how these {n} material(s) work together on a real unit.',
     "camera_output": (
         "- Camera and lens exactly as the scene describes; verticals perfectly vertical, 2-point perspective.\n"
         "- Light: as the prop set describes; physically correct, soft contact shadows, gentle ambient occlusion; artificial light warm 2700–3000K.\n"
         "- Materials: PBR-accurate — real roughness, wood-grain sheen, crisp micro-bevels on panel edges, never plastic.\n"
-        "- Composition: editorial, curated and lived-in, never cluttered; the customer's material is the hero.\n"
+        "- Composition: editorial, curated and lived-in, never cluttered; the customer's material is the hero and NOTHING stands or hangs in front of it — pendants, plants and furniture sit to the side.\n"
         "- Output: 16:9 landscape, no text, no watermark — indistinguishable from a real interior photograph."
     ),
     "site_rules": '═══════ FINISH-THE-SAME-ROOM (absolute priority) ═══════\nImage #1 IS the customer\'s room. Output = same room, fully finished. NOT a different room.\n\nGEOMETRY: output aspect = site aspect. Same camera angle, composition, framing, perspective. DO NOT crop, zoom, re-stage. Show the WHOLE room from Image #1 at the SAME size/position — walls, windows, doors, fixtures, existing furniture all unchanged.\n\nAPPLY MATERIALS on the pinned surfaces, edge-to-edge (if no pins were placed: apply the MAIN material to the most obvious furniture / feature surface in the photo, and accents to the next most obvious). Honour scale tag (cutout=tile, full-sheet=map). Match photo\'s light direction.\n\nFINISH UNFINISHED AREAS invisibly:\n• Unfinished walls → ONE calm neutral (warm cream / soft taupe / off-white).\n• Raw concrete ceiling → clean white plaster + simple flush cove (2700K). No stepped ceilings.\n• Bare cement floor → warm oak / herringbone wood OR matte stone. One consistent floor.\n• Add neat skirting, door/window reveals. Remove debris, wires, mortar.\n\nLIGHTING = soft natural daylight matching the photo + minimal ambient cove / recessed downlights. NO accent strips, neon, RGB, spotlights, decorative pendants. Preserve original exposure.\n\nNEVER ADD: new furniture, decor props (rugs, planters, vases, art, throws, books), changed wall colours where photo is already painted.\n\n═══════ FIXTURE COMPLETION ═══════\nFor any pinned surface that\'s an OPEN/unfinished carcass:\n1. FIRST add the missing shutter / drawer front / panel / door flush with the carcass.\n2. THEN apply material to that NEW closed element, NOT inside the void.\nResult must look like a closed, finished fixture — never "open carcass with wood painted inside".\n\n═══════ DESIGN TREATMENT (2026 architectural intent, never flat-vinyl) ═══════\nApply ONE treatment per surface. Strongly prefer from this list; lapse to flat only when nothing fits.\n\nTreatments mostly live BETWEEN and AROUND panels (a few crisp grooves into the panel are OK):\nWOOD VENEERS: bookmatched grain across panels | slim brass/PVD inlay (3-6mm) between panels | integrated J-channel handle along top edge.\nLAMINATES: flat + 1-2mm shadow gaps | slim brass edge reveal | integrated finger-pull | soft 3-5mm corner radius.\nLIGHT/PLAIN COLOURS: shaker frame | slim shadow gaps.\nDARK/MOODY: brass channel reveals between panels | integrated brass handles + brass kick-plate.\nA few crisp V-grooves or shadow gaps dividing a panel are fine if they improve the design. Full fluting / reeding across the sample ONLY if the sample itself is fluted, or a pin REQUESTS it.\n\nSTYLE NUDGES (if a design style was chosen):\n• minimal / Japandi → handleless flat + shadow gaps + zero hardware.\n• European → framed panels with fine mouldings + brass inlay.\n• contemporary Indian → framed panels with cane or jaali accents (never on the sample) + brass handles.\n• maximalist → curved / scalloped edges + bold sculptural handles + bookmatched veneer.\n• hotel luxe → full-height panels + recessed back-lit reveals.\n\nBANS:\n• Never one giant unbroken slab — split large surfaces into sensible panels with reveals (unless style=minimal).\n• Never cheap generic knobs — integrated handles, or designer handles that suit the chosen style.\n• Never combine multiple treatments on one surface.\n• Never stick random strips or fake frames ON the sample surface itself.\n• Never invent a pattern the sample doesn\'t have. Match the sample EXACTLY — plain veneer, bookmatched burl, ripple-cut, or 3D CNC-carved panel. If sample is sculpted → render that exact sculpted texture (real product). If plain → render plain.\n\nOutput = piece of architecture, not wood-vinyl wrap. Customer says: "my room, fully finished, materials applied beautifully."',
@@ -925,7 +924,7 @@ def build_prompt(
         by_id = {st["id"]: st for st in cfg["styles"]}
         selected = [by_id[x]["prompt"] for x in styles if x in by_id and by_id[x].get("prompt")]
         if selected:
-            style_desc = "DESIGN STYLE (apply to everything AROUND the customer's material — colours, patterns, shapes, props): " + " + ".join(selected)
+            style_desc = "DESIGN STYLE (shapes, details, props and mood around the customer's material — colours follow the PALETTE rule): " + " + ".join(selected)
     if not style_desc:
         style_desc = cfg["blocks"].get("default_look") or DEFAULT_LOOK
 
@@ -1106,6 +1105,7 @@ EACH PIN = ONE separate surface. Count pins, render that many zones.
         )
     combination_rules = cfg["blocks"]["combination_rules"].replace("{n}", str(num_products))
     camera_output = cfg["blocks"]["camera_output"]
+    palette_rules = cfg["blocks"].get("palette_rules") or PALETTE_RULES
 
     materials = f"""## THE CUSTOMER'S MATERIALS
 {roles_block}
@@ -1134,6 +1134,8 @@ CHECK BEFORE YOU FINISH: same room, same camera, same framing as Image #1 · mat
 
 {props_block}
 
+{palette_rules}
+
 {style_desc}
 
 {materials}
@@ -1141,7 +1143,7 @@ CHECK BEFORE YOU FINISH: same room, same camera, same framing as Image #1 · mat
 ## PHOTOGRAPHY
 {camera_output}
 
-CHECK BEFORE YOU FINISH: the MAIN material is the hero and looks exactly like its sample · grooves (if any) are few, crisp and deliberate · nothing sits on the material · scale tags honoured · it reads as a real magazine photograph."""
+CHECK BEFORE YOU FINISH: the MAIN material is the hero and looks exactly like its sample · no new strong colour on walls or ceiling competing with it · nothing on or in front of the material · grooves (if any) are few, crisp and deliberate · scale tags honoured · it reads as a real magazine photograph."""
 
 
 
@@ -1154,6 +1156,8 @@ CHECK BEFORE YOU FINISH: the MAIN material is the hero and looks exactly like it
 PROMPT_BLOCK_META = [
     {"key": "material_rules", "label": "Material fidelity rules",
      "help": "Sent with EVERY render. How faithfully the AI must copy the uploaded samples."},
+    {"key": "palette_rules", "label": "Palette rules (colour hierarchy)",
+     "help": "Keeps the customer's materials the hero: which colours walls / ceiling may take, and where style colours may go."},
     {"key": "default_look", "label": "Default look (no style picked)",
      "help": "Used when staff don't pick a design style: the base colours and mood."},
     {"key": "combination_rules", "label": "Main vs accent material rules",
