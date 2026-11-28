@@ -856,7 +856,7 @@ DEFAULT_BLOCKS = {
     "combination_rules": 'COMBINATION RULES:\n- The MAIN material must be the dominant, unmistakable surface of the frame. Supporting elements (glass, mirror, open shelves, stone) stay secondary and smaller.\n- Every supplied material MUST be clearly visible — no accent reduced to a hairline or background sliver.\n- Goal: the viewer instantly understands how these {n} material(s) work together on a real unit.',
     "camera_output": (
         "- Camera and lens exactly as the scene describes; verticals perfectly vertical, 2-point perspective.\n"
-        "- Light: physically correct, soft contact shadows, gentle ambient occlusion, warm 2700–3000K artificial light.\n"
+        "- Light: as the prop set describes; physically correct, soft contact shadows, gentle ambient occlusion; artificial light warm 2700–3000K.\n"
         "- Materials: PBR-accurate — real roughness, wood-grain sheen, crisp micro-bevels on panel edges, never plastic.\n"
         "- Composition: editorial, curated and lived-in, never cluttered; the customer's material is the hero.\n"
         "- Output: 16:9 landscape, no text, no watermark — indistinguishable from a real interior photograph."
