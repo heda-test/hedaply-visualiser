@@ -7,8 +7,15 @@ const TOKEN_KEY = "hedaply_token";
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
 
+// Guest (QR) mode: while a visitor is on /try/<code>, every API call uses
+// their guest pass instead of a staff login.
+let guestToken = null;
+export function setGuestToken(t) {
+  guestToken = t || null;
+}
+
 export function authHeaders() {
-  const t = localStorage.getItem(TOKEN_KEY);
+  const t = guestToken || localStorage.getItem(TOKEN_KEY);
   return t ? { Authorization: `Bearer ${t}` } : {};
 }
 

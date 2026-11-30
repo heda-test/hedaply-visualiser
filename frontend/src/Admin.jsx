@@ -23,6 +23,7 @@ import {
   Pin,
   PinOff,
   FileText,
+  QrCode,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Lightbox from "./Lightbox";
@@ -31,6 +32,7 @@ import { useCreditAlert } from "./CreditAlert";
 import Analytics from "./Analytics";
 import Sessions from "./Sessions";
 import Prompts from "./Prompts";
+import Events from "./Events";
 
 const API = `${(process.env.REACT_APP_BACKEND_URL || "").replace(/\/+$/, "")}/api`;
 
@@ -232,7 +234,7 @@ function GalleryView({ user, ttlDays }) {
     if (!active) return;
     const a = document.createElement("a");
     a.href = active.image;
-    a.download = `hedaply-${active.scene_id}-${active.id.slice(0, 8)}.jpg`;
+    a.download = `venio-${active.scene_id}-${active.id.slice(0, 8)}.jpg`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -256,7 +258,7 @@ function GalleryView({ user, ttlDays }) {
   }
   if (total === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-heda-line bg-white py-20 text-center">
+      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-heda-line bg-heda-paper py-20 text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-heda-olive-tint/60 text-heda-olive">
           {pinnedOnly ? <Pin size={28} strokeWidth={1.6} /> : <ImageIcon size={28} strokeWidth={1.4} />}
         </div>
@@ -309,7 +311,7 @@ function GalleryView({ user, ttlDays }) {
           {user.role === "owner" && (
             <div
               data-testid="gallery-scope"
-              className="flex items-center gap-0.5 rounded-full border border-heda-line bg-white p-0.5"
+              className="flex items-center gap-0.5 rounded-full border border-heda-line bg-heda-paper p-0.5"
             >
               <button
                 data-testid="gallery-scope-all"
@@ -348,7 +350,7 @@ function GalleryView({ user, ttlDays }) {
               "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition",
               pinnedOnly
                 ? "border-heda-gold bg-heda-gold text-white shadow-sm"
-                : "border-heda-line bg-white text-heda-mute hover:border-heda-gold hover:text-heda-ink",
+                : "border-heda-line bg-heda-paper text-heda-mute hover:border-heda-gold hover:text-heda-ink",
             ].join(" ")}
             title={pinnedOnly ? "Showing only pinned renders" : "Show only pinned renders (your best work)"}
           >
@@ -371,7 +373,7 @@ function GalleryView({ user, ttlDays }) {
                   "inline-flex items-center rounded-full border px-3 py-1.5 text-[12px] font-semibold transition",
                   spent
                     ? "border-red-200 bg-red-50 text-red-600"
-                    : "border-heda-line bg-white text-heda-mute",
+                    : "border-heda-line bg-heda-paper text-heda-mute",
                 ].join(" ")}
               >
                 {unlimited ? "∞" : `${pad(quota.my_24h_count)}/${pad(quota.per_user_24h)}`}
@@ -386,12 +388,12 @@ function GalleryView({ user, ttlDays }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search renders"
             maxLength={80}
-            className="w-44 rounded-full border border-heda-line bg-white px-3 py-1.5 text-[12px] text-heda-ink outline-none transition placeholder:text-heda-mute focus:border-heda-gold"
+            className="w-44 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12px] text-heda-ink outline-none transition placeholder:text-heda-mute focus:border-heda-gold"
           />
           <button
             data-testid="gallery-refresh"
             onClick={() => load(page)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3 py-1.5 text-[12px] text-heda-ink hover:border-heda-gold"
+            className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12px] text-heda-ink hover:border-heda-gold"
           >
             <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> Refresh
           </button>
@@ -406,7 +408,7 @@ function GalleryView({ user, ttlDays }) {
               type="button"
               data-testid={`admin-card-${it.id}`}
               onClick={() => open(it.id)}
-              className="group relative overflow-hidden rounded-xl border border-heda-line bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-heda-gold hover:shadow-md"
+              className="group relative overflow-hidden rounded-xl border border-heda-line bg-heda-paper shadow-sm transition-all hover:-translate-y-0.5 hover:border-heda-gold hover:shadow-md"
             >
               <div className="relative aspect-video overflow-hidden bg-black">
                 <img
@@ -459,7 +461,7 @@ function GalleryView({ user, ttlDays }) {
                           if (e.key === "Escape") cancelRename(e);
                         }}
                         placeholder={it.scene_name}
-                        className="min-w-0 flex-1 rounded border border-heda-line bg-white px-1.5 py-0.5 text-[12px] text-heda-ink outline-none focus:border-heda-gold"
+                        className="min-w-0 flex-1 rounded border border-heda-line bg-heda-paper px-1.5 py-0.5 text-[12px] text-heda-ink outline-none focus:border-heda-gold"
                       />
                       <button
                         type="button"
@@ -554,7 +556,7 @@ function GalleryView({ user, ttlDays }) {
               data-testid="gallery-prev"
               disabled={page === 0 || loading}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="inline-flex items-center gap-1 rounded-full border border-heda-line bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-heda-ink transition hover:border-heda-gold hover:text-heda-gold disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-full border border-heda-line bg-heda-paper px-3.5 py-1.5 text-[12.5px] font-medium text-heda-ink transition hover:border-heda-gold hover:text-heda-gold disabled:cursor-not-allowed disabled:opacity-40"
             >
               ← Prev
             </button>
@@ -565,7 +567,7 @@ function GalleryView({ user, ttlDays }) {
               data-testid="gallery-next"
               disabled={page + 1 >= totalPages || loading}
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              className="inline-flex items-center gap-1 rounded-full border border-heda-line bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-heda-ink transition hover:border-heda-gold hover:text-heda-gold disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-full border border-heda-line bg-heda-paper px-3.5 py-1.5 text-[12.5px] font-medium text-heda-ink transition hover:border-heda-gold hover:text-heda-gold disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next →
             </button>
@@ -778,7 +780,7 @@ function UsersView() {
       {me.role === "owner" && caps && (
         <div
           data-testid="render-caps-panel"
-          className="mb-4 rounded-2xl border border-heda-line bg-white p-4"
+          className="mb-4 rounded-2xl border border-heda-line bg-heda-paper p-4"
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="text-[12px] font-semibold uppercase tracking-wider text-heda-mute">
@@ -848,7 +850,7 @@ function UsersView() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-heda-line bg-white">
+      <div className="overflow-hidden rounded-2xl border border-heda-line bg-heda-paper">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 size={22} className="animate-spin text-heda-gold" />
@@ -982,7 +984,7 @@ function RolePicker({ value, onChange, lockedReason = "" }) {
               "flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left transition",
               active
                 ? "border-heda-gold bg-heda-gold/10 ring-1 ring-heda-gold/30"
-                : "border-heda-line bg-white hover:border-heda-gold/40",
+                : "border-heda-line bg-heda-paper hover:border-heda-gold/40",
               disabled ? "cursor-not-allowed opacity-60" : "",
             ].join(" ")}
           >
@@ -1030,7 +1032,7 @@ function AddUserModal({ onClose, onCreated, creating, setCreating }) {
     if (!created) return;
     try {
       await navigator.clipboard.writeText(
-        `Hedaply AI login\nName: ${created.name}\nRole: ${created.role}\nEmail: ${created.email}\nPassword: ${created.password}\nLogin URL: ${window.location.origin}/`
+        `Venio login\nName: ${created.name}\nRole: ${created.role}\nEmail: ${created.email}\nPassword: ${created.password}\nLogin URL: ${window.location.origin}/`
       );
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
@@ -1044,7 +1046,7 @@ function AddUserModal({ onClose, onCreated, creating, setCreating }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-heda-line bg-white shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-heda-line bg-heda-paper shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-heda-line px-5 py-3">
@@ -1065,7 +1067,7 @@ function AddUserModal({ onClose, onCreated, creating, setCreating }) {
                   Account created. Share these credentials with {created.name}:
                 </span>
               </div>
-              <div className="mt-3 space-y-1 rounded-lg bg-white p-3 text-[13px]">
+              <div className="mt-3 space-y-1 rounded-lg bg-heda-paper p-3 text-[13px]">
                 <div><span className="font-semibold">Role:</span> <span className="uppercase tracking-wider">{created.role}</span></div>
                 <div><span className="font-semibold">Email:</span> {created.email}</div>
                 <div><span className="font-semibold">Password:</span> {created.password}</div>
@@ -1222,7 +1224,7 @@ function EditUserModal({ user, onClose, onSaved, ownerCount, isSelf }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-heda-line bg-white shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-heda-line bg-heda-paper shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-heda-line px-5 py-3">
@@ -1312,7 +1314,7 @@ function EditUserModal({ user, onClose, onSaved, ownerCount, isSelf }) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-heda-line bg-white px-4 py-2.5 text-sm font-medium text-heda-ink hover:bg-heda-cream/40"
+              className="rounded-xl border border-heda-line bg-heda-paper px-4 py-2.5 text-sm font-medium text-heda-ink hover:bg-heda-cream/40"
             >
               Cancel
             </button>
@@ -1360,17 +1362,17 @@ export default function Admin() {
             <Link
               to="/"
               data-testid="back-to-app"
-              className="hidden rounded-full border border-heda-line bg-white p-2 text-heda-ink transition hover:border-heda-gold hover:text-heda-gold sm:inline-flex"
+              className="hidden rounded-full border border-heda-line bg-heda-paper p-2 text-heda-ink transition hover:border-heda-gold hover:text-heda-gold sm:inline-flex"
               title="Back to visualizer"
             >
               <ArrowLeft size={15} />
             </Link>
-            <img src="/heda-logo.png" alt="HEDA" className="h-9 w-auto sm:h-11" />
+            <img src="/venio-logo.png" alt="Venio" className="h-7 w-auto sm:h-8" />
             <div className="leading-tight">
               <h1 className="font-display text-[17px] font-bold text-heda-ink sm:text-[19px]">
                 Admin Gallery
               </h1>
-              <p className="text-[10.5px] text-heda-mute">
+              <p className="hidden text-[10.5px] text-heda-mute sm:block">
                 Auto-deletes after {ttlDays ?? 30} days · Signed in as <span className="font-semibold text-heda-ink/85">{user.name}</span>
               </p>
             </div>
@@ -1415,6 +1417,21 @@ export default function Admin() {
                 <BarChart3 size={13} /> Analytics
               </span>
               {tab === "analytics" && (
+                <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-heda-gold" />
+              )}
+            </button>
+            <button
+              data-testid="tab-events"
+              onClick={() => setTab("events")}
+              className={[
+                "relative shrink-0 px-3 py-2.5 text-[13px] font-semibold transition",
+                tab === "events" ? "text-heda-ink" : "text-heda-mute hover:text-heda-ink",
+              ].join(" ")}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <QrCode size={13} /> Events
+              </span>
+              {tab === "events" && (
                 <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-heda-gold" />
               )}
             </button>
@@ -1470,6 +1487,7 @@ export default function Admin() {
       <main className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
         {tab === "gallery" && <GalleryView user={user} ttlDays={ttlDays} />}
         {tab === "analytics" && user.role === "owner" && <Analytics />}
+        {tab === "events" && user.role === "owner" && <Events />}
         {tab === "prompts" && user.role === "owner" && <Prompts />}
         {tab === "sessions" && user.role === "owner" && <Sessions />}
         {tab === "users" && user.role === "owner" && <UsersView />}

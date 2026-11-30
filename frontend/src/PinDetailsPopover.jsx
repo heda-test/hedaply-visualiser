@@ -104,7 +104,7 @@ export default function PinDetailsPopover({
       ref={ref}
       data-testid={`pin-popover-${pin.letter}-${pin.id}`}
       onClick={(e) => e.stopPropagation()}
-      className="absolute z-40 w-[230px] max-w-[calc(100vw-24px)] rounded-xl bg-white text-heda-ink shadow-2xl ring-1 ring-heda-line"
+      className="absolute z-40 w-[230px] max-w-[calc(100vw-24px)] rounded-xl bg-heda-paper text-heda-ink shadow-2xl ring-1 ring-heda-line"
       style={{
         left: `${pos.left}px`,
         top: `${pos.top}px`,
@@ -202,7 +202,7 @@ export default function PinDetailsPopover({
             "flex h-4 w-4 items-center justify-center rounded border",
             pin.is_open_fixture
               ? "border-heda-gold bg-heda-gold text-white"
-              : "border-heda-line bg-white",
+              : "border-heda-line bg-heda-paper",
           ].join(" ")}
         >
           {pin.is_open_fixture && (

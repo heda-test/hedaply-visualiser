@@ -281,18 +281,18 @@ function runRender(body, { onSlow } = {}) {
 }
 
 /* ----------------------------- HEADER ----------------------------- */
-function Header({ user, onLogout }) {
+function Header({ user, onLogout, guest }) {
   return (
-    <header data-testid="app-header" className="w-full pt-6 pb-5 md:pt-10 md:pb-7">
+    <header data-testid="app-header" className="w-full pt-4 pb-4 md:pt-10 md:pb-7">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 md:px-8">
         <div className="flex flex-1 items-center justify-center gap-4 sm:gap-6">
           <img
-            src="/heda-logo.png"
-            alt="HEDA Plywoods"
-            className="h-20 w-auto sm:h-24 md:h-28"
-            data-testid="heda-logo"
+            src="/venio-logo.png"
+            alt="Venio"
+            className="h-10 w-auto sm:h-12 md:h-14"
+            data-testid="venio-logo"
           />
-          <div className="hidden h-20 w-px bg-heda-line sm:block md:h-24" />
+          <div className="hidden h-12 w-px bg-heda-line sm:block md:h-14" />
           <div className="hidden text-left sm:block">
             <h1 className="font-display text-[24px] font-bold tracking-tight text-heda-ink md:text-[30px]">
               Interior Visualizer
@@ -302,11 +302,19 @@ function Header({ user, onLogout }) {
             </p>
           </div>
         </div>
+        {guest ? (
+          <div
+            data-testid="guest-remaining"
+            className="shrink-0 rounded-full bg-heda-olive-tint px-3 py-1.5 text-[12px] font-semibold text-heda-olive-dark"
+          >
+            {guest.remaining} of {guest.limit} left
+          </div>
+        ) : (
         <div className="flex shrink-0 items-center gap-2">
           <Link
             to="/admin"
             data-testid="open-gallery"
-            className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3 py-1.5 text-[12.5px] font-medium text-heda-ink shadow-sm transition hover:border-heda-gold hover:text-heda-gold"
+            className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12.5px] font-medium text-heda-ink shadow-sm transition hover:border-heda-gold hover:text-heda-gold"
             title="Open gallery"
           >
             <LayoutGrid size={13} />
@@ -322,6 +330,7 @@ function Header({ user, onLogout }) {
             <span className="hidden md:inline">Logout</span>
           </button>
         </div>
+        )}
       </div>
       <div className="mt-3 text-center sm:hidden">
         <h1 className="font-display text-[22px] font-bold tracking-tight text-heda-ink">
@@ -340,7 +349,7 @@ function SceneGrid({ scenes, value, onChange }) {
   return (
     <div
       data-testid="scene-grid"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+      className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-4"
     >
       {scenes.map((s) => {
         const Icon = SCENE_ICON[s.id] || ImageIcon;
@@ -352,20 +361,20 @@ function SceneGrid({ scenes, value, onChange }) {
             data-testid={`scene-${s.id}`}
             onClick={() => onChange(s.id)}
             className={[
-              "group flex aspect-square flex-col items-center justify-center rounded-2xl border px-2 py-4 transition-all duration-200",
+              "group flex min-h-[84px] flex-col items-center justify-center rounded-2xl border px-1.5 py-3 transition-all duration-200 sm:aspect-square sm:px-2 sm:py-4",
               active
-                ? "border-heda-gold bg-heda-gold-tint shadow-[0_0_0_1px_rgba(184,134,11,.35)_inset]"
-                : "border-heda-line bg-white hover:border-heda-gold/40 hover:shadow-sm",
+                ? "border-heda-gold bg-heda-gold-tint shadow-[0_0_0_1px_rgba(101,120,60,.35)_inset]"
+                : "border-heda-line bg-heda-paper hover:border-heda-gold/40 hover:shadow-sm",
             ].join(" ")}
           >
             <Icon
-              size={28}
+              size={24}
               strokeWidth={1.5}
               className={active ? "text-heda-gold" : "text-heda-ink/85"}
             />
             <span
               className={[
-                "mt-3 text-center text-[12.5px] leading-tight",
+                "mt-2 text-center text-[11.5px] leading-tight sm:mt-3 sm:text-[12.5px]",
                 active ? "font-semibold text-heda-ink" : "font-medium text-heda-ink/80",
               ].join(" ")}
             >
@@ -407,7 +416,7 @@ function SiteSample({ site, onSet, onClear, onOpenCamera }) {
             data-testid="site-remove"
             type="button"
             onClick={onClear}
-            className="rounded-full p-2 text-heda-mute hover:bg-white hover:text-heda-ink"
+            className="rounded-full p-2 text-heda-mute hover:bg-heda-paper hover:text-heda-ink"
             title="Remove site photo"
           >
             <X size={14} />
@@ -438,7 +447,7 @@ function SiteSample({ site, onSet, onClear, onOpenCamera }) {
                   type="button"
                   data-testid="site-add-upload"
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3.5 py-1.5 text-[12px] font-medium text-heda-ink hover:border-heda-gold"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3.5 py-1.5 text-[12px] font-medium text-heda-ink hover:border-heda-gold"
                 >
                   <ImageIcon size={13} /> Upload site photo
                 </button>
@@ -554,7 +563,7 @@ function ProductSamples({ products, onAdd, onRemove, onSetMain, onSetScale, onOp
             {/* Scale toggle: Cutout vs Full Sheet */}
             <div
               data-testid={`product-scale-${i}`}
-              className="grid w-24 grid-cols-2 overflow-hidden rounded-md border border-heda-line bg-white text-[9.5px] font-bold uppercase tracking-wider"
+              className="grid w-24 grid-cols-2 overflow-hidden rounded-md border border-heda-line bg-heda-paper text-[9.5px] font-bold uppercase tracking-wider"
             >
               <button
                 type="button"
@@ -601,7 +610,7 @@ function ProductSamples({ products, onAdd, onRemove, onSetMain, onSetScale, onOp
               data-testid="add-sample-btn"
               onClick={() => setMenu((v) => !v)}
               onBlur={() => setTimeout(() => setMenu(false), 150)}
-              className="flex h-24 w-24 flex-col items-center justify-center rounded-xl border-2 border-dashed border-heda-line bg-white text-heda-mute transition hover:border-heda-gold hover:text-heda-gold"
+              className="flex h-24 w-24 flex-col items-center justify-center rounded-xl border-2 border-dashed border-heda-line bg-heda-paper text-heda-mute transition hover:border-heda-gold hover:text-heda-gold"
             >
               <Plus size={22} strokeWidth={1.6} />
               <span className="mt-1 text-[11px] uppercase tracking-wider">Add</span>
@@ -609,7 +618,7 @@ function ProductSamples({ products, onAdd, onRemove, onSetMain, onSetScale, onOp
             {menu && (
               <div
                 data-testid="add-sample-menu"
-                className="absolute left-0 top-full z-20 mt-2 w-44 overflow-hidden rounded-xl border border-heda-line bg-white shadow-lg"
+                className="absolute left-0 top-full z-20 mt-2 w-44 overflow-hidden rounded-xl border border-heda-line bg-heda-paper shadow-lg"
                 onMouseDown={(e) => e.preventDefault()}
               >
                 <button
@@ -668,7 +677,7 @@ function StyleGrid({ styles, selected, onToggle }) {
               "flex flex-col items-center justify-center rounded-xl border px-2 py-3 transition-all duration-200",
               active
                 ? "border-heda-olive bg-heda-olive-tint shadow-[0_0_0_1px_rgba(107,122,61,.4)_inset]"
-                : "border-heda-line bg-white hover:border-heda-olive/40",
+                : "border-heda-line bg-heda-paper hover:border-heda-olive/40",
             ].join(" ")}
           >
             <Icon
@@ -903,7 +912,7 @@ function CameraModal({ open, onClose, onCapture, fullFrame = false }) {
             className="group relative h-16 w-16 rounded-full border-2 border-white/40 disabled:opacity-40"
             aria-label="Capture"
           >
-            <span className="absolute inset-1.5 rounded-full bg-white transition group-active:scale-90 group-hover:bg-heda-gold" />
+            <span className="absolute inset-1.5 rounded-full bg-heda-paper transition group-active:scale-90 group-hover:bg-heda-gold" />
           </button>
         </div>
       </div>
@@ -1038,6 +1047,7 @@ function Preview({
   pickVariation,
   variationsError,
   siteMode = false,
+  isGuest = false,
 }) {
   const variationsLoading = variations === "loading";
   const variationsList = Array.isArray(variations) ? variations : null;
@@ -1167,7 +1177,7 @@ function Preview({
             <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur transition opacity-90 group-hover:opacity-100">
               <Maximize2 size={11} /> Tap to view
             </span>
-            {imageId && <FeedbackWidget renderId={imageId} position="bl" variant="dark" />}
+            {imageId && !isGuest && <FeedbackWidget renderId={imageId} position="bl" variant="dark" />}
           </button>
           {variationsError && (
             <div className="rounded-md bg-red-50 px-3 py-1.5 text-[11.5px] text-red-700">
@@ -1178,7 +1188,7 @@ function Preview({
             <button
               data-testid="download-btn"
               onClick={onDownload}
-              className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-4 py-2 text-sm font-medium text-heda-ink hover:border-heda-gold hover:text-heda-gold"
+              className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-4 py-2 text-sm font-medium text-heda-ink hover:border-heda-gold hover:text-heda-gold"
             >
               <Download size={14} /> Download
             </button>
@@ -1187,7 +1197,7 @@ function Preview({
                 data-testid="variations-btn"
                 onClick={onVariations}
                 title="Generate 3 variations of this scene · ~3× credits"
-                className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-4 py-2 text-sm font-medium text-heda-ink/80 hover:border-heda-gold hover:text-heda-gold"
+                className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-4 py-2 text-sm font-medium text-heda-ink/80 hover:border-heda-gold hover:text-heda-gold"
               >
                 <Dices size={14} /> 3 Variations
               </button>
@@ -1197,7 +1207,7 @@ function Preview({
               onClick={onReset}
               className="inline-flex items-center gap-1.5 rounded-full bg-heda-ink px-4 py-2 text-sm font-medium text-white hover:bg-black"
             >
-              <RefreshCw size={14} /> Create New
+              <RefreshCw size={14} /> New design
             </button>
           </div>
         </div>
@@ -1217,7 +1227,7 @@ function Preview({
 }
 
 /* ---------------------------- APP -------------------------------- */
-export default function App() {
+export default function App({ guest = null, onGuestRefresh }) {
   const { user, logout } = useAuth();
   const { triggerCreditAlert, clearCreditAlert } = useCreditAlert();
   const [scenes, setScenes] = useState(DEFAULT_SCENES);
@@ -1329,19 +1339,13 @@ export default function App() {
       prev.map((p, i) => (i === idx ? { ...p, scale_type } : p))
     );
 
-  const handleReset = () => {
-    setImage(null);
-    setImageId(null);
-    setVariations(null);
-    setVariationsError("");
-    setError("");
-  };
+
 
   const handleDownload = () => {
     if (!image) return;
     const a = document.createElement("a");
     a.href = image;
-    a.download = `hedaply-${sceneId || "render"}-${Date.now()}.jpg`;
+    a.download = `venio-${sceneId || "render"}-${Date.now()}.jpg`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1395,13 +1399,14 @@ export default function App() {
         },
         { onSlow: () => setNetworkSlow(true) }
       );
+      if (onGuestRefresh) onGuestRefresh();
       if (r.ok) {
         setImage(r.image);
         setImageId(r.id || null);
         clearCreditAlert();
         return;
       }
-      if (r.status === 401) {
+      if (r.status === 401 && !guest) {
         logout();
       }
       if (r.status === 402) triggerCreditAlert();
@@ -1415,9 +1420,10 @@ export default function App() {
       setLoading(false);
       setNetworkSlow(false);
     }
-  }, [sceneId, products, selectedStyles, logout, triggerCreditAlert, clearCreditAlert, siteImage, sitePins]);
+  }, [sceneId, products, selectedStyles, logout, triggerCreditAlert, clearCreditAlert, siteImage, sitePins, onGuestRefresh, guest]);
 
-  const canGenerate = sceneId && products.length > 0 && !loading;
+  const guestOut = !!guest && guest.remaining <= 0;
+  const canGenerate = sceneId && products.length > 0 && !loading && !guestOut;
 
   const handleEdit = useCallback(
     async (instruction) => {
@@ -1454,59 +1460,7 @@ export default function App() {
     [image, imageId, sceneId, logout, triggerCreditAlert, clearCreditAlert]
   );
 
-  const handleVariations = useCallback(async () => {
-    if (!sceneId || products.length === 0 || variations === "loading") return;
-    setVariations("loading");
-    setVariationsError("");
 
-    // Three distinct "creative seeds" so Gemini produces visibly different
-    // renders rather than near-duplicates of the same scene.
-    const variationSeeds = [
-      // Light + props already change per take (rotating prop sets on the server).
-      "Variation 1 of 3 — a wider establishing view of the whole space.",
-      "Variation 2 of 3 — a closer 3/4 hero angle on the customer's material.",
-      "Variation 3 of 3 — a slightly elevated camera with deeper depth-of-field.",
-    ];
-
-    const callOne = async (seed) => {
-      // One key per variation — 3 distinct renders, never double-billed on retry.
-      const r = await runRender({
-        scene_id: sceneId,
-        products: products.map((p) => ({
-          image_base64: p.src,
-          role: p.role || "accent",
-          scale_type: p.scale_type || "cutout",
-        })),
-        styles: selectedStyles,
-        variation_seed: seed,
-        idempotency_key: newIdemKey(),
-      });
-      if (!r.ok && r.status === 402) triggerCreditAlert();
-      return r.ok ? { ok: true, src: r.image, id: r.id } : { ok: false, detail: r.error };
-    };
-
-    // Run the 3 variations SEQUENTIALLY but stream results PROGRESSIVELY —
-    // each completed render appears immediately instead of staff staring at
-    // a blank loader for 60–90s. Sequential is required (parallel hits the
-    // 60s ingress timeout); progressive display fixes the "nothing ever
-    // shows" perception.
-    const accumulated = [];
-    for (let i = 0; i < 3; i += 1) {
-      // eslint-disable-next-line no-await-in-loop
-      const r = await callOne(variationSeeds[i]);
-      if (r.ok) {
-        accumulated.push(r);
-        // Update state so partial results render right away (1, then 2, then 3)
-        setVariations([...accumulated]);
-      }
-    }
-    if (accumulated.length === 0) {
-      setVariations(null);
-      setVariationsError("Couldn't create variations right now. Please try again in a minute.");
-      return;
-    }
-    clearCreditAlert();
-  }, [sceneId, products, selectedStyles, variations, triggerCreditAlert, clearCreditAlert]);
 
   const pickVariation = (v) => {
     setImage(v.src);
@@ -1516,7 +1470,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-heda-cream text-heda-ink">
-      <Header user={user} onLogout={logout} />
+      <Header user={user} onLogout={logout} guest={guest} />
       <RetryToast />
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-10 md:px-8 md:pb-14">
@@ -1524,7 +1478,7 @@ export default function App() {
           {/* LEFT CARD — Create Design */}
           <section
             data-testid="controls-card"
-            className="rounded-3xl bg-white p-5 shadow-[0_1px_0_rgba(0,0,0,0.02),0_10px_30px_-20px_rgba(0,0,0,0.15)] ring-1 ring-heda-line/70 md:p-7"
+            className="rounded-3xl bg-heda-paper p-5 shadow-[0_1px_0_rgba(0,0,0,0.02),0_10px_30px_-20px_rgba(0,0,0,0.15)] ring-1 ring-heda-line/70 md:p-7"
           >
             <div className="mb-5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -1538,7 +1492,7 @@ export default function App() {
                 data-testid="new-design-btn"
                 onClick={startNewDesign}
                 disabled={loading || variations === "loading"}
-                className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-heda-ink shadow-sm transition hover:border-heda-gold hover:text-heda-gold disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3.5 py-1.5 text-[12.5px] font-semibold text-heda-ink shadow-sm transition hover:border-heda-gold hover:text-heda-gold disabled:opacity-40"
                 title="Clear everything for the next customer"
               >
                 <RefreshCw size={13} /> New design
@@ -1603,7 +1557,7 @@ export default function App() {
                   <Link
                     to="/admin"
                     data-testid="error-check-gallery-btn"
-                    className="self-start rounded-full border border-red-300 bg-white px-3 py-1 text-[12px] font-semibold text-red-700 transition-colors hover:bg-red-100"
+                    className="self-start rounded-full border border-red-300 bg-heda-paper px-3 py-1 text-[12px] font-semibold text-red-700 transition-colors hover:bg-red-100"
                   >
                     Check Gallery — your render may have landed there
                   </Link>
@@ -1632,12 +1586,19 @@ export default function App() {
                 </>
               )}
             </button>
+            {guest && (
+              <p data-testid="guest-note" className="mt-2 text-center text-[12px] text-heda-mute">
+                {guestOut
+                  ? "You've used all your free renders — thank you! Our team at the stall can show you more."
+                  : `${guest.remaining} free render${guest.remaining === 1 ? "" : "s"} left · each takes about a minute`}
+              </p>
+            )}
           </section>
 
           {/* RIGHT CARD — Preview */}
           <section
             data-testid="preview-card"
-            className="flex flex-col rounded-3xl bg-white p-5 shadow-[0_1px_0_rgba(0,0,0,0.02),0_10px_30px_-20px_rgba(0,0,0,0.15)] ring-1 ring-heda-line/70 md:p-7"
+            className="flex flex-col rounded-3xl bg-heda-paper p-5 shadow-[0_1px_0_rgba(0,0,0,0.02),0_10px_30px_-20px_rgba(0,0,0,0.15)] ring-1 ring-heda-line/70 md:p-7"
           >
             <div className="mb-5 flex items-center gap-2">
               <ImageIcon size={18} className="text-heda-gold" />
@@ -1647,10 +1608,11 @@ export default function App() {
             </div>
             <div className="hairline mb-5" />
             <Preview
+              isGuest={!!guest}
               loading={loading}
               image={image}
               imageId={imageId}
-              onReset={handleReset}
+              onReset={startNewDesign}
               onDownload={handleDownload}
               onOpen={() => setShowLightbox(true)}
               headline={
@@ -1667,7 +1629,6 @@ export default function App() {
                   ? RECOVERY_LINES[recoveryMsg].s
                   : undefined
               }
-              onVariations={siteImage ? undefined : handleVariations}
               variations={variations}
               pickVariation={pickVariation}
               variationsError={variationsError}
@@ -1700,10 +1661,10 @@ export default function App() {
       <Lightbox
         open={showLightbox && !!image}
         src={image}
-        caption="Hedaply AI · Tap outside or press Esc to close"
+        caption="Venio · Tap outside or press Esc to close"
         onClose={() => setShowLightbox(false)}
         onDownload={handleDownload}
-        onEdit={handleEdit}
+        onEdit={guest ? undefined : handleEdit}
         renderId={imageId}
       />
     </div>

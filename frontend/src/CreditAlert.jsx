@@ -51,10 +51,10 @@ export function CreditAlertProvider({ children }) {
       if (now - lastNotifAt.current < 5 * 60 * 1000) return;
       lastNotifAt.current = now;
       localStorage.setItem(LS_NOTIFIED_AT, String(now));
-      new Notification("Hedaply AI · Credits low", {
+      new Notification("Venio · Credits low", {
         body: "AI credits are exhausted. Please top up the Universal Key to resume renders.",
-        icon: "/heda-icon-192.png",
-        badge: "/heda-icon-192.png",
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
         tag: "hedaply-credits-low",
         requireInteraction: false,
       });

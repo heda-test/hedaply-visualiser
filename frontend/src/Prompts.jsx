@@ -106,7 +106,7 @@ function PreviewModal({ open, onClose, scenes, styles, initialScene, initialSite
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3" onClick={onClose}>
       <div
-        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-heda-paper shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-heda-line px-5 py-3">
@@ -125,7 +125,7 @@ function PreviewModal({ open, onClose, scenes, styles, initialScene, initialSite
             value={sceneId}
             onChange={(e) => setSceneId(e.target.value)}
             disabled={site}
-            className="rounded-lg border border-heda-line bg-white px-2 py-1.5 disabled:opacity-40"
+            className="rounded-lg border border-heda-line bg-heda-paper px-2 py-1.5 disabled:opacity-40"
           >
             {scenes.map((s) => (
               <option key={s.id} value={s.id}>
@@ -133,14 +133,14 @@ function PreviewModal({ open, onClose, scenes, styles, initialScene, initialSite
               </option>
             ))}
           </select>
-          <label className="inline-flex items-center gap-1.5 rounded-lg border border-heda-line bg-white px-2 py-1.5">
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-heda-line bg-heda-paper px-2 py-1.5">
             <input type="checkbox" checked={site} onChange={(e) => setSite(e.target.checked)} /> On-site photo with pins
           </label>
           {!site && (
             <select
               value={propSet}
               onChange={(e) => setPropSet(Number(e.target.value))}
-              className="rounded-lg border border-heda-line bg-white px-2 py-1.5"
+              className="rounded-lg border border-heda-line bg-heda-paper px-2 py-1.5"
               title="Which prop set to preview"
             >
               {((scenes.find((x) => x.id === sceneId) || {}).prop_sets || []).map((p, i) => (
@@ -153,7 +153,7 @@ function PreviewModal({ open, onClose, scenes, styles, initialScene, initialSite
           {styles.map((st) => (
             <label
               key={st.id}
-              className="inline-flex items-center gap-1 rounded-lg border border-heda-line bg-white px-2 py-1.5"
+              className="inline-flex items-center gap-1 rounded-lg border border-heda-line bg-heda-paper px-2 py-1.5"
             >
               <input
                 type="checkbox"
@@ -326,13 +326,13 @@ function TextEditor({ section, maxChars, onSaved, onDirtyChange, onPreview }) {
         <button
           disabled={!dirty || busy}
           onClick={() => setDraft(section.text)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3.5 py-2 text-[13px] font-medium text-heda-ink hover:border-heda-gold disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3.5 py-2 text-[13px] font-medium text-heda-ink hover:border-heda-gold disabled:opacity-40"
         >
           <Undo2 size={13} /> Undo changes
         </button>
         <button
           onClick={onPreview}
-          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3.5 py-2 text-[13px] font-medium text-heda-ink hover:border-heda-gold"
+          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3.5 py-2 text-[13px] font-medium text-heda-ink hover:border-heda-gold"
         >
           <Eye size={13} /> Preview full prompt
         </button>
@@ -441,7 +441,7 @@ function StylesEditor({ styles, modified, onSaved, onDirtyChange }) {
       </p>
       <div className="space-y-3">
         {rows.map((r, i) => (
-          <div key={r.id || `new-${i}`} className="rounded-xl border border-heda-line bg-white p-3">
+          <div key={r.id || `new-${i}`} className="rounded-xl border border-heda-line bg-heda-paper p-3">
             <div className="mb-2 flex items-center gap-2">
               <input
                 value={r.label}
@@ -494,7 +494,7 @@ function StylesEditor({ styles, modified, onSaved, onDirtyChange }) {
         <button
           disabled={!dirty || busy}
           onClick={() => setRows(styles)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3.5 py-2 text-[13px] font-medium hover:border-heda-gold disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3.5 py-2 text-[13px] font-medium hover:border-heda-gold disabled:opacity-40"
         >
           <Undo2 size={13} /> Undo changes
         </button>
@@ -594,7 +594,7 @@ function PropSetsEditor({ sceneId, sceneName, sets, modified, onSaved, onDirtyCh
       </p>
       <div className="space-y-3">
         {rows.map((r, i) => (
-          <div key={i} className="rounded-xl border border-heda-line bg-white p-3">
+          <div key={i} className="rounded-xl border border-heda-line bg-heda-paper p-3">
             <div className="mb-2 flex items-center gap-2">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-heda-ink text-[11px] font-bold text-white">
                 {i + 1}
@@ -644,7 +644,7 @@ function PropSetsEditor({ sceneId, sceneName, sets, modified, onSaved, onDirtyCh
         <button
           disabled={!dirty || busy}
           onClick={() => setRows(sets)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3.5 py-2 text-[13px] font-medium hover:border-heda-gold disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3.5 py-2 text-[13px] font-medium hover:border-heda-gold disabled:opacity-40"
         >
           <Undo2 size={13} /> Undo changes
         </button>
@@ -742,7 +742,7 @@ export default function Prompts() {
         )}
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[240px_1fr]">
-        <aside className="h-fit rounded-2xl border border-heda-line bg-white p-2 lg:sticky lg:top-28">
+        <aside className="h-fit rounded-2xl border border-heda-line bg-heda-paper p-2 lg:sticky lg:top-28">
           <div className="px-3 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wider text-heda-mute">
             Showroom scenes
           </div>
@@ -775,7 +775,7 @@ export default function Prompts() {
             />
           ))}
         </aside>
-        <section className="rounded-2xl border border-heda-line bg-white p-4 md:p-6">
+        <section className="rounded-2xl border border-heda-line bg-heda-paper p-4 md:p-6">
           {sel.kind === "styles" ? (
             <StylesEditor styles={data.styles} modified={data.styles_modified} onSaved={load} onDirtyChange={onDirtyChange} />
           ) : section ? (

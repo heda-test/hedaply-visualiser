@@ -29,7 +29,7 @@
 
 html, body, #root {
   min-height: 100%;
-  background: #F5F2EA;
+  background: #F1EADD;
   color: #1C1A14;
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -47,7 +47,7 @@ html, body, #root {
   content: "";
   position: absolute; inset: 0;
   background-image:
-    radial-gradient(circle at 20% 10%, rgba(184,134,11,.06), transparent 40%),
+    radial-gradient(circle at 20% 10%, rgba(101,120,60,.06), transparent 40%),
     radial-gradient(circle at 80% 90%, rgba(107,122,61,.05), transparent 50%);
   pointer-events: none;
 }
@@ -63,18 +63,18 @@ html, body, #root {
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(184,134,11,.25); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(184,134,11,.4); }
+::-webkit-scrollbar-thumb { background: rgba(101,120,60,.25); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(101,120,60,.45); }
 
 /* Shimmer loader gradient */
 .shimmer-bg {
-  background: linear-gradient(90deg, #EFE9D7 25%, #E4DBC0 37%, #EFE9D7 63%);
+  background: linear-gradient(90deg, #EEE6D7 25%, #E2D8C5 37%, #EEE6D7 63%);
   background-size: 400% 100%;
 }
 
 /* Focus ring override */
 button:focus-visible, [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 2px solid #B8860B;
+  outline: 2px solid #65783C;
   outline-offset: 2px;
 }
 
@@ -92,7 +92,7 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, textar
   appearance: none;
   width: 16px;
   height: 16px;
-  background: #B8860B;
+  background: #65783C;
   border: 2px solid #fff;
   border-radius: 50%;
   cursor: pointer;
@@ -101,7 +101,7 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, textar
 .heda-zoom-slider::-moz-range-thumb {
   width: 16px;
   height: 16px;
-  background: #B8860B;
+  background: #65783C;
   border: 2px solid #fff;
   border-radius: 50%;
   cursor: pointer;

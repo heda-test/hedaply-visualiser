@@ -77,7 +77,7 @@ export default function Analytics() {
   return (
     <div data-testid="analytics-view">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-full border border-heda-line bg-white p-1">
+        <div className="flex items-center gap-1 rounded-full border border-heda-line bg-heda-paper p-1">
           {PERIODS.map((p) => (
             <button
               key={p.id}
@@ -95,7 +95,7 @@ export default function Analytics() {
         <button
           data-testid="analytics-refresh"
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3 py-1.5 text-[12px] text-heda-ink hover:border-heda-gold"
+          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12px] text-heda-ink hover:border-heda-gold"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> Refresh
         </button>
@@ -138,7 +138,7 @@ export default function Analytics() {
       </div>
 
       {/* Per-staff table */}
-      <div className="mb-6 overflow-hidden rounded-2xl border border-heda-line bg-white">
+      <div className="mb-6 overflow-hidden rounded-2xl border border-heda-line bg-heda-paper">
         <div className="flex items-center justify-between border-b border-heda-line px-5 py-3">
           <div>
             <h3 className="font-display text-[15px] font-bold text-heda-ink">Per-staff breakdown</h3>
@@ -189,7 +189,7 @@ export default function Analytics() {
       </div>
 
       {/* Spend overview — Indian rupees */}
-      <div data-testid="spend-overview" className="mb-6 overflow-hidden rounded-2xl border border-heda-line bg-white">
+      <div data-testid="spend-overview" className="mb-6 overflow-hidden rounded-2xl border border-heda-line bg-heda-paper">
         <div className="flex items-center justify-between border-b border-heda-line px-5 py-3">
           <div>
             <h3 className="font-display text-[15px] font-bold text-heda-ink">Spend overview</h3>
@@ -236,7 +236,7 @@ export default function Analytics() {
               const a = spend.per_action.all_time[k] || {};
               const avg = m.count ? m.avg_inr : a.avg_inr;
               return (
-                <div key={k} data-testid={`cost-${k}`} className="rounded-xl border border-heda-line bg-white p-3">
+                <div key={k} data-testid={`cost-${k}`} className="rounded-xl border border-heda-line bg-heda-paper p-3">
                   <div className="text-[10.5px] font-semibold uppercase tracking-wider text-heda-mute">{label}</div>
                   <div className="mt-1 font-display text-xl font-bold tabular-nums text-heda-ink">
                     {avg ? formatINR(avg) : "—"}
@@ -266,7 +266,7 @@ export default function Analytics() {
       </div>
 
       {/* Monthly trend chart */}
-      <div className="overflow-hidden rounded-2xl border border-heda-line bg-white">
+      <div className="overflow-hidden rounded-2xl border border-heda-line bg-heda-paper">
         <div className="flex items-center justify-between gap-3 border-b border-heda-line px-5 py-3">
           <div>
             <h3 className="font-display text-[15px] font-bold text-heda-ink">Monthly trend</h3>
@@ -302,7 +302,7 @@ export default function Analytics() {
                   const h = s.total > 0 ? Math.max(4, Math.round((s.total / maxBar) * 100)) : 2;
                   const isCurrent = s.year === usage?.current_year && s.month === usage?.current_month;
                   const bgColor = isCurrent
-                    ? "#B8860B"
+                    ? "#65783C"
                     : s.total > 0
                       ? "#8C9A5F"
                       : "#E8E1D0";
@@ -356,10 +356,10 @@ function KPI({ label, value, icon, accent, testId }) {
   const accents = {
     gold: "text-heda-gold bg-heda-gold/10 border-heda-gold/30",
     olive: "text-heda-olive bg-heda-olive-tint/60 border-heda-olive/30",
-    ink: "text-heda-ink bg-white border-heda-line",
+    ink: "text-heda-ink bg-heda-paper border-heda-line",
   };
   return (
-    <div data-testid={testId} className="rounded-2xl border border-heda-line bg-white p-5">
+    <div data-testid={testId} className="rounded-2xl border border-heda-line bg-heda-paper p-5">
       <div className="flex items-center justify-between">
         <span className="text-[11px] uppercase tracking-wider text-heda-mute">{label}</span>
         <span className={["flex h-8 w-8 items-center justify-center rounded-full border", accents[accent]].join(" ")}>

@@ -11,6 +11,7 @@ from pathlib import Path
 from pydantic import BaseModel
 from typing import List, Optional, Any
 import uuid
+import secrets
 import base64
 from io import BytesIO
 from PIL import Image
@@ -142,17 +143,37 @@ def parse_device_label(ua: str) -> dict:
     return {"label": f"{browser} on {os_name}", "kind": kind, "os": os_name, "browser": browser}
 
 
-async def get_current_user(request: Request) -> dict:
+def _decode_bearer(request: Request) -> dict:
     auth = request.headers.get("Authorization", "")
     if not auth.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Not authenticated")
     token = auth[7:]
     try:
-        payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
+        return jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
+
+
+async def get_current_user(request: Request) -> dict:
+    """Staff / owner only. Guest (QR) passes are rejected here, so every
+    endpoint that uses this is automatically off-limits to guests."""
+    payload = _decode_bearer(request)
+    if payload.get("type") == "guest":
+        raise HTTPException(status_code=403, detail="Not available on a guest pass")
+    return await _member_from_payload(payload)
+
+
+async def get_actor(request: Request) -> dict:
+    """Staff, owner OR a guest pass — used only by render endpoints."""
+    payload = _decode_bearer(request)
+    if payload.get("type") == "guest":
+        return await _guest_from_payload(payload)
+    return await _member_from_payload(payload)
+
+
+async def _member_from_payload(payload: dict) -> dict:
     user = await db.users.find_one({"_id": payload.get("sub")})
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
@@ -361,7 +382,7 @@ def annotate_site_with_pins(site_base64: str, pins) -> tuple:
 
 
 def add_watermark(image_base64: str) -> str:
-    """Add HEDA logo watermark - bottom right, 8% width, 40px margin"""
+    """Add the Venio logo badge watermark — bottom right."""
     global watermark_logo_cache
     
     try:
@@ -379,7 +400,7 @@ def add_watermark(image_base64: str) -> str:
             raise RuntimeError("Watermark asset unavailable — render blocked")
         
         # Watermark size: 15% of image width
-        wm_w = max(int(img_w * 0.15), 100)
+        wm_w = max(int(img_w * 0.13), 100)
         wm_h = int((watermark_logo_cache.height / watermark_logo_cache.width) * wm_w)
         
         # Resize
@@ -387,7 +408,7 @@ def add_watermark(image_base64: str) -> str:
         
         # Apply 70% opacity (more visible)
         r, g, b, a = wm.split()
-        a = a.point(lambda x: int(x * 0.7))
+        a = a.point(lambda x: int(x * 0.85))
         wm = Image.merge("RGBA", (r, g, b, a))
         
         # Position: bottom-right, 40px margin
@@ -920,7 +941,7 @@ DEFAULT_BLOCKS = {
     ),
     "site_rules": '═══════ FINISH-THE-SAME-ROOM (absolute priority) ═══════\nImage #1 IS the customer\'s room. Output = same room, fully finished. NOT a different room.\n\nGEOMETRY: output aspect = site aspect. Same camera angle, composition, framing, perspective. DO NOT crop, zoom, re-stage. Show the WHOLE room from Image #1 at the SAME size/position — walls, windows, doors, fixtures, existing furniture all unchanged.\n\nAPPLY MATERIALS on the pinned surfaces, edge-to-edge (if no pins were placed: apply the MAIN material to the most obvious furniture / feature surface in the photo, and accents to the next most obvious). Honour scale tag (cutout=tile, full-sheet=map). Match photo\'s light direction.\n\nFINISH UNFINISHED AREAS invisibly:\n• Unfinished walls → ONE calm neutral (warm cream / soft taupe / off-white).\n• Raw concrete ceiling → clean white plaster + simple flush cove (2700K). No stepped ceilings.\n• Bare cement floor → warm oak / herringbone wood OR matte stone. One consistent floor.\n• Add neat skirting, door/window reveals. Remove debris, wires, mortar.\n\nLIGHTING = soft natural daylight matching the photo + minimal ambient cove / recessed downlights. NO accent strips, neon, RGB, spotlights, decorative pendants. Preserve original exposure.\n\nNEVER ADD: new furniture, decor props (rugs, planters, vases, art, throws, books), changed wall colours where photo is already painted.\n\n═══════ FIXTURE COMPLETION ═══════\nFor any pinned surface that\'s an OPEN/unfinished carcass:\n1. FIRST add the missing shutter / drawer front / panel / door flush with the carcass.\n2. THEN apply material to that NEW closed element, NOT inside the void.\nResult must look like a closed, finished fixture — never "open carcass with wood painted inside".\n\n═══════ DESIGN TREATMENT (2026 architectural intent, never flat-vinyl) ═══════\nApply ONE treatment per surface. Strongly prefer from this list; lapse to flat only when nothing fits.\n\nTreatments mostly live BETWEEN and AROUND panels (a few crisp grooves into the panel are OK):\nWOOD VENEERS: bookmatched grain across panels | slim brass/PVD inlay (3-6mm) between panels | integrated J-channel handle along top edge.\nLAMINATES: flat + 1-2mm shadow gaps | slim brass edge reveal | integrated finger-pull | soft 3-5mm corner radius.\nLIGHT/PLAIN COLOURS: shaker frame | slim shadow gaps.\nDARK/MOODY: brass channel reveals between panels | integrated brass handles + brass kick-plate.\nA few crisp V-grooves or shadow gaps dividing a panel are fine if they improve the design. Full fluting / reeding across the sample ONLY if the sample itself is fluted, or a pin REQUESTS it.\n\nSTYLE NUDGES (if a design style was chosen):\n• minimal / Japandi → handleless flat + shadow gaps + zero hardware.\n• European → framed panels with fine mouldings + brass inlay.\n• contemporary Indian → framed panels with cane or jaali accents (never on the sample) + brass handles.\n• maximalist → curved / scalloped edges + bold sculptural handles + bookmatched veneer.\n• hotel luxe → full-height panels + recessed back-lit reveals.\n\nBANS:\n• Never one giant unbroken slab — split large surfaces into sensible panels with reveals (unless style=minimal).\n• Never cheap generic knobs — integrated handles, or designer handles that suit the chosen style.\n• Never combine multiple treatments on one surface.\n• Never stick random strips or fake frames ON the sample surface itself.\n• Never invent a pattern the sample doesn\'t have. Match the sample EXACTLY — plain veneer, bookmatched burl, ripple-cut, or 3D CNC-carved panel. If sample is sculpted → render that exact sculpted texture (real product). If plain → render plain.\n\nOutput = piece of architecture, not wood-vinyl wrap. Customer says: "my room, fully finished, materials applied beautifully."',
     "system_scene": (
-        "You are a senior interior visualiser for HEDA Plywoods, a premium Indian surfaces brand. "
+        "You are a senior interior visualiser for Venio, a premium Indian interior-surfaces brand. "
         "You turn a customer's material samples into an editorial, magazine-quality interior photograph "
         "(Architectural Digest / Elle Decor India) that shows exactly how those materials look on real, well-designed furniture."
     ),
@@ -1342,7 +1363,7 @@ def _validate_styles(items: List[StyleItem]) -> list:
 
 
 @api_router.get("/styles")
-async def list_styles(current: dict = Depends(get_current_user)):
+async def list_styles(current: dict = Depends(get_actor)):
     cfg = await load_prompt_config()
     return [{"id": st["id"], "label": st["label"]} for st in cfg["styles"]]
 
@@ -1609,6 +1630,249 @@ async def transcribe_voice_note(
     raise friendly_llm_error(last_err or Exception("transcribe failed"), is_owner=(current.get("role") == "owner"))
 
 
+
+# ═══════════════════════════════════════════════════════════════════════════
+# GUEST EVENTS — QR link for the public, no login
+# ═══════════════════════════════════════════════════════════════════════════
+# The owner creates an "event" (e.g. a stall day) in Admin → Events. It gets a
+# link /try/<code> + QR. Visitors open it on their own phone, optionally leave
+# name + mobile, and get a guest pass limited to N renders. Guest passes can
+# ONLY render and download — every other endpoint uses get_current_user, which
+# rejects them.
+def _event_is_open(ev: dict) -> tuple:
+    now = datetime.now(timezone.utc)
+    if not ev or not ev.get("active", True):
+        return False, "This event link has been switched off."
+    st, en = ev.get("starts_at"), ev.get("ends_at")
+    if st and st.tzinfo is None:
+        st = st.replace(tzinfo=timezone.utc)
+    if en and en.tzinfo is None:
+        en = en.replace(tzinfo=timezone.utc)
+    if st and now < st:
+        return False, "This event hasn't started yet."
+    if en and now > en:
+        return False, "This event has ended. Thank you for visiting!"
+    return True, ""
+
+
+async def _guest_from_payload(payload: dict) -> dict:
+    guest = await db.guests.find_one({"_id": payload.get("sub")})
+    if not guest:
+        raise HTTPException(status_code=401, detail="Guest pass not found")
+    ev = await db.events.find_one({"_id": guest["event_id"]})
+    ok, why = _event_is_open(ev)
+    if not ok:
+        raise HTTPException(status_code=403, detail=why)
+    return {
+        "id": guest["_id"],
+        "email": guest.get("phone") or "",
+        "name": guest.get("name") or "Guest",
+        "role": "guest",
+        "event_id": ev["_id"],
+        "event_name": ev.get("name") or "Event",
+        "per_person_limit": int(ev.get("per_person_limit", 3)),
+        "total_limit": int(ev.get("total_limit", 0)),
+        # usage analytics: all guests of an event roll up into one line
+        "stats_id": f"event:{ev['_id']}",
+        "stats_name": f"Guests · {ev.get('name') or 'Event'}",
+    }
+
+
+def create_guest_token(guest_id: str, event: dict) -> str:
+    exp = event.get("ends_at") or (datetime.now(timezone.utc) + timedelta(days=1))
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    payload = {"sub": guest_id, "event_id": event["_id"], "type": "guest", "role": "guest",
+               "exp": exp + timedelta(hours=1)}
+    return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
+
+
+async def _guest_used(guest_id: str) -> int:
+    return await db.renders.count_documents({"created_by_id": guest_id, "status": {"$in": ["pending", "done"]}})
+
+
+def _clean_phone(raw: Optional[str]) -> str:
+    digits = re.sub(r"\D", "", raw or "")
+    if len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+    return digits
+
+
+class EventCreate(BaseModel):
+    name: str
+    per_person_limit: int = 3
+    total_limit: int = 200
+    starts_at: Optional[datetime] = None
+    ends_at: datetime
+    collect_contact: bool = True
+
+
+class EventUpdate(BaseModel):
+    name: Optional[str] = None
+    per_person_limit: Optional[int] = None
+    total_limit: Optional[int] = None
+    starts_at: Optional[datetime] = None
+    ends_at: Optional[datetime] = None
+    collect_contact: Optional[bool] = None
+    active: Optional[bool] = None
+
+
+class GuestStart(BaseModel):
+    code: str
+    device_id: str
+    name: Optional[str] = None
+    phone: Optional[str] = None
+
+
+def _aware(dt: Optional[datetime]) -> Optional[datetime]:
+    if dt and dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _validate_event_numbers(per_person: Optional[int], total: Optional[int]) -> None:
+    if per_person is not None and not 1 <= per_person <= 50:
+        raise HTTPException(status_code=400, detail="Renders per person must be 1–50.")
+    if total is not None and not 1 <= total <= 5000:
+        raise HTTPException(status_code=400, detail="Total renders must be 1–5000.")
+
+
+async def _event_out(ev: dict) -> dict:
+    ok, why = _event_is_open(ev)
+    return {
+        "id": ev["_id"],
+        "code": ev["code"],
+        "name": ev.get("name"),
+        "per_person_limit": ev.get("per_person_limit"),
+        "total_limit": ev.get("total_limit"),
+        "starts_at": _aware(ev.get("starts_at")).isoformat() if ev.get("starts_at") else None,
+        "ends_at": _aware(ev.get("ends_at")).isoformat() if ev.get("ends_at") else None,
+        "collect_contact": ev.get("collect_contact", True),
+        "active": ev.get("active", True),
+        "open": ok,
+        "closed_reason": why,
+        "guests": await db.guests.count_documents({"event_id": ev["_id"]}),
+        "renders": await db.renders.count_documents({"event_id": ev["_id"], "status": "done"}),
+        "created_at": _aware(ev.get("created_at")).isoformat() if ev.get("created_at") else None,
+    }
+
+
+@api_router.get("/events")
+async def list_events(_: dict = Depends(require_owner)):
+    out = []
+    async for ev in db.events.find({}).sort("created_at", -1).limit(50):
+        out.append(await _event_out(ev))
+    return out
+
+
+@api_router.post("/events")
+async def create_event(payload: EventCreate, owner: dict = Depends(require_owner)):
+    name = (payload.name or "").strip()
+    if not name or len(name) > 60:
+        raise HTTPException(status_code=400, detail="Event name is required (max 60 characters).")
+    _validate_event_numbers(payload.per_person_limit, payload.total_limit)
+    starts = _aware(payload.starts_at) or datetime.now(timezone.utc)
+    ends = _aware(payload.ends_at)
+    if ends <= starts:
+        raise HTTPException(status_code=400, detail="End time must be after the start time.")
+    code = secrets.token_urlsafe(6).replace("-", "x").replace("_", "y")
+    ev = {
+        "_id": str(uuid.uuid4()), "code": code, "name": name,
+        "per_person_limit": payload.per_person_limit, "total_limit": payload.total_limit,
+        "starts_at": starts, "ends_at": ends, "collect_contact": payload.collect_contact,
+        "active": True, "created_at": datetime.now(timezone.utc), "created_by": owner["name"],
+    }
+    await db.events.insert_one(ev)
+    return await _event_out(ev)
+
+
+@api_router.patch("/events/{event_id}")
+async def update_event(event_id: str, payload: EventUpdate, _: dict = Depends(require_owner)):
+    ev = await db.events.find_one({"_id": event_id})
+    if not ev:
+        raise HTTPException(status_code=404, detail="Event not found")
+    _validate_event_numbers(payload.per_person_limit, payload.total_limit)
+    upd = {k: v for k, v in payload.model_dump().items() if v is not None}
+    if "name" in upd:
+        upd["name"] = upd["name"].strip()[:60] or ev["name"]
+    for k in ("starts_at", "ends_at"):
+        if k in upd:
+            upd[k] = _aware(upd[k])
+    if upd:
+        await db.events.update_one({"_id": event_id}, {"$set": upd})
+    return await _event_out(await db.events.find_one({"_id": event_id}))
+
+
+@api_router.get("/events/{event_id}/guests")
+async def event_guests(event_id: str, _: dict = Depends(require_owner)):
+    out = []
+    async for g in db.guests.find({"event_id": event_id}).sort("created_at", 1):
+        out.append({
+            "name": g.get("name") or "",
+            "phone": g.get("phone") or "",
+            "renders": await db.renders.count_documents({"created_by_id": g["_id"], "status": "done"}),
+            "joined_at": _aware(g.get("created_at")).isoformat() if g.get("created_at") else None,
+        })
+    return out
+
+
+@api_router.get("/guest/event/{code}")
+async def guest_event_info(code: str):
+    """Public — what the QR landing page shows before the visitor starts."""
+    ev = await db.events.find_one({"code": code[:20]})
+    if not ev:
+        raise HTTPException(status_code=404, detail="This link isn't valid.")
+    ok, why = _event_is_open(ev)
+    return {"name": ev.get("name"), "open": ok, "reason": why,
+            "collect_contact": ev.get("collect_contact", True),
+            "per_person_limit": ev.get("per_person_limit", 3)}
+
+
+@api_router.post("/guest/start")
+async def guest_start(payload: GuestStart):
+    """Public — issue a guest pass for this phone (device) at this event."""
+    ev = await db.events.find_one({"code": (payload.code or "")[:20]})
+    if not ev:
+        raise HTTPException(status_code=404, detail="This link isn't valid.")
+    ok, why = _event_is_open(ev)
+    if not ok:
+        raise HTTPException(status_code=403, detail=why)
+    device = (payload.device_id or "").strip()
+    if not 8 <= len(device) <= 64:
+        raise HTTPException(status_code=400, detail="Please reopen the link and try again.")
+    name = (payload.name or "").strip()[:60]
+    phone = _clean_phone(payload.phone)
+    if ev.get("collect_contact", True):
+        if not name:
+            raise HTTPException(status_code=400, detail="Please enter your name.")
+        if len(phone) != 10:
+            raise HTTPException(status_code=400, detail="Please enter a 10-digit mobile number.")
+
+    guest = await db.guests.find_one({"event_id": ev["_id"], "device_id": device})
+    if not guest and phone:
+        # Same mobile number on a cleared / different browser → same allowance.
+        guest = await db.guests.find_one({"event_id": ev["_id"], "phone": phone})
+    if not guest:
+        guest = {"_id": str(uuid.uuid4()), "event_id": ev["_id"], "device_id": device,
+                 "name": name, "phone": phone, "created_at": datetime.now(timezone.utc)}
+        await db.guests.insert_one(guest)
+    elif name and not guest.get("name"):
+        await db.guests.update_one({"_id": guest["_id"]}, {"$set": {"name": name}})
+    used = await _guest_used(guest["_id"])
+    limit = int(ev.get("per_person_limit", 3))
+    return {"token": create_guest_token(guest["_id"], ev), "name": name or guest.get("name") or "Guest",
+            "event_name": ev.get("name"), "used": used, "limit": limit, "remaining": max(0, limit - used)}
+
+
+@api_router.get("/guest/me")
+async def guest_me(actor: dict = Depends(get_actor)):
+    if actor.get("role") != "guest":
+        raise HTTPException(status_code=400, detail="Not a guest pass")
+    used = await _guest_used(actor["id"])
+    limit = actor["per_person_limit"]
+    return {"name": actor["name"], "event_name": actor["event_name"], "used": used,
+            "limit": limit, "remaining": max(0, limit - used)}
+
 # ═══════════════════════════════════════════════════════════════════════════
 # GENERATE
 # ═══════════════════════════════════════════════════════════════════════════
@@ -1654,6 +1918,17 @@ def _validate_generate(request: GenerateRequest) -> None:
 
 async def _enforce_caps(current: dict) -> None:
     cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    if current.get("role") == "guest":
+        used = await _guest_used(current["id"])
+        if used >= current["per_person_limit"]:
+            raise HTTPException(
+                status_code=429,
+                detail=f"You've used all {current['per_person_limit']} of your renders. Thank you for trying Venio — our team at the stall can show you more!",
+            )
+        if current.get("total_limit"):
+            ev_total = await db.renders.count_documents({"event_id": current["event_id"], "status": {"$in": ["pending", "done"]}})
+            if ev_total >= current["total_limit"]:
+                raise HTTPException(status_code=429, detail="Today's free renders are all used up. Please ask our team at the stall!")
     per_user_cap, global_cap = await _resolve_caps(current)
     if per_user_cap > 0 and current.get("role") != "owner":
         n = await db.render_events.count_documents({"user_id": current["id"], "created_at": {"$gte": cutoff}})
@@ -1683,7 +1958,7 @@ def _job_payload(doc: dict) -> dict:
 
 
 @api_router.post("/generate")
-async def generate(request: GenerateRequest, current: dict = Depends(get_current_user)):
+async def generate(request: GenerateRequest, current: dict = Depends(get_actor)):
     _validate_generate(request)
 
     idem_key: Optional[str] = None
@@ -1717,6 +1992,8 @@ async def generate(request: GenerateRequest, current: dict = Depends(get_current
             "pinned": False,
             "idempotency_key": idem_key,
             "title": None,
+            "event_id": current.get("event_id"),
+            "is_guest": current.get("role") == "guest",
         })
     except DuplicateKeyError:
         existing = await db.renders.find_one({"idempotency_key": idem_key, "created_by_id": current["id"]})
@@ -1728,14 +2005,14 @@ async def generate(request: GenerateRequest, current: dict = Depends(get_current
     except Exception as e:  # noqa: BLE001
         logger.warning(f"render_events insert failed (non-fatal): {e}")
 
-    user_snapshot = {k: current.get(k) for k in ("id", "name", "email", "role")}
+    user_snapshot = {k: current.get(k) for k in ("id", "name", "email", "role", "stats_id", "stats_name")}
     await _run_generate_job(request, user_snapshot, render_id)
     doc = await db.renders.find_one({"_id": render_id})
     return _job_payload(doc or {"_id": render_id, "status": "failed"})
 
 
 @api_router.get("/generate/jobs/{job_id}")
-async def get_generate_job(job_id: str, current: dict = Depends(get_current_user)):
+async def get_generate_job(job_id: str, current: dict = Depends(get_actor)):
     """Poll a render. `job_id` may be the render id OR the client's
     idempotency key (so the phone can poll before the POST has answered)."""
     doc = await db.renders.find_one({"_id": job_id})
@@ -1902,13 +2179,15 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
             }},
         )
         try:
-            stat_id = f"{current['id']}_{now.year}-{now.month:02d}"
+            stats_uid = current.get("stats_id") or current["id"]
+            stat_id = f"{stats_uid}_{now.year}-{now.month:02d}"
             await db.usage_stats.update_one(
                 {"_id": stat_id},
                 {
                     "$inc": {"count": 1},
                     "$set": {
-                        "user_id": current["id"], "user_name": current["name"], "user_email": current["email"],
+                        "user_id": stats_uid, "user_name": current.get("stats_name") or current["name"],
+                        "user_email": current["email"],
                         "year": now.year, "month": now.month, "last_at": now,
                     },
                     "$setOnInsert": {"first_at": now},
@@ -2016,7 +2295,7 @@ ABSOLUTE RULES:
 USER EDIT REQUEST: {instruction}
 
 4. Same aspect ratio as the input, photoreal, identical fidelity everywhere else.
-5. The small HEDA logo in the bottom-right corner must stay exactly where it is — do not move, redraw or remove it.
+5. The small logo badge in the bottom-right corner must stay exactly where it is — do not move, redraw or remove it.
 
 Think like a retoucher applying one targeted brush, not a designer redoing the room."""
 
@@ -3050,6 +3329,10 @@ async def _setup_db() -> None:
     await db.prompt_history.create_index([("kind", 1), ("key", 1), ("saved_at", -1)])
     await db.login_failures.create_index("at", expireAfterSeconds=60 * 30)
     await db.login_failures.create_index("email")
+    await db.events.create_index("code", unique=True)
+    await db.guests.create_index([("event_id", 1), ("device_id", 1)])
+    await db.guests.create_index([("event_id", 1), ("phone", 1)])
+    await db.renders.create_index("event_id")
 
     owner_email = (os.environ.get("OWNER_EMAIL") or "").strip().lower()
     owner_password = os.environ.get("OWNER_PASSWORD")

@@ -30,11 +30,11 @@ export default function Login({ subtitle = "Sign in to continue" }) {
     >
       <form
         onSubmit={submit}
-        className="w-full max-w-sm rounded-3xl border border-heda-line bg-white p-7 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.15)] sm:p-8"
+        className="w-full max-w-sm rounded-3xl border border-heda-line bg-heda-paper p-7 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.15)] sm:p-8"
       >
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src="/heda-logo.png" alt="HEDA Plywoods" className="h-20 w-auto" />
-          <h1 className="mt-4 font-display text-2xl font-bold text-heda-ink">Hedaply AI</h1>
+          <img src="/venio-logo.png" alt="Venio" className="h-12 w-auto" />
+          <h1 className="mt-4 font-display text-2xl font-bold text-heda-ink">Interior Visualizer</h1>
           <p className="mt-1 text-[13px] text-heda-mute">{subtitle}</p>
         </div>
 
@@ -101,7 +101,7 @@ export default function Login({ subtitle = "Sign in to continue" }) {
         </button>
 
         <p className="mt-5 text-center text-[11.5px] text-heda-mute">
-          HEDA Plywoods · Authorised users only
+          Venio · Authorised users only
         </p>
       </form>
     </div>

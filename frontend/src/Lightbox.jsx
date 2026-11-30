@@ -174,7 +174,7 @@ export default function Lightbox({
           onClick={onPrev}
           aria-label="Previous render"
           title="Previous (←)"
-          className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white p-2.5 text-black hover:bg-white/90"
+          className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-heda-paper p-2.5 text-black hover:bg-white/90"
         >
           <ChevronLeft size={16} />
         </button>
@@ -186,7 +186,7 @@ export default function Lightbox({
           onClick={onNext}
           aria-label="Next render"
           title="Next (→)"
-          className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white p-2.5 text-black hover:bg-white/90"
+          className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-heda-paper p-2.5 text-black hover:bg-white/90"
         >
           <ChevronRight size={16} />
         </button>
@@ -263,7 +263,7 @@ export default function Lightbox({
         <button
           data-testid="lightbox-close"
           onClick={onClose}
-          className="rounded-full bg-white p-2.5 text-black hover:bg-white/90"
+          className="rounded-full bg-heda-paper p-2.5 text-black hover:bg-white/90"
           title="Close (Esc)"
         >
           <X size={16} />

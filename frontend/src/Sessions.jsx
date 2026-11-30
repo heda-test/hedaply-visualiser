@@ -134,7 +134,7 @@ export default function Sessions() {
         <button
           data-testid="sessions-refresh"
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-white px-3 py-1.5 text-[12px] text-heda-ink hover:border-heda-gold"
+          className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12px] text-heda-ink hover:border-heda-gold"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> Refresh
         </button>
@@ -156,11 +156,11 @@ export default function Sessions() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-heda-line bg-white py-12">
+        <div className="flex items-center justify-center rounded-2xl border border-heda-line bg-heda-paper py-12">
           <Loader2 size={22} className="animate-spin text-heda-gold" />
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-heda-line bg-white py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-heda-line bg-heda-paper py-16 text-center">
           <Globe size={28} className="mb-3 text-heda-mute" strokeWidth={1.4} />
           <h3 className="font-display text-lg font-bold text-heda-ink">No active sessions</h3>
           <p className="mt-1 text-sm text-heda-mute">No one is currently logged in.</p>
@@ -173,7 +173,7 @@ export default function Sessions() {
               <div
                 key={uid}
                 data-testid={`sessions-user-${uid}`}
-                className="overflow-hidden rounded-2xl border border-heda-line bg-white"
+                className="overflow-hidden rounded-2xl border border-heda-line bg-heda-paper"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-heda-line bg-heda-cream/50 px-4 py-2.5">
                   <div className="flex items-center gap-2">
@@ -281,7 +281,7 @@ function SessionRow({ s, busyId, onRevoke, onRenamed }) {
                   }
                 }}
                 placeholder="e.g. Sneha's iPhone 15"
-                className="w-full max-w-xs rounded-lg border border-heda-gold/40 bg-white px-2 py-1 text-[14px] outline-none focus:border-heda-gold"
+                className="w-full max-w-xs rounded-lg border border-heda-gold/40 bg-heda-paper px-2 py-1 text-[14px] outline-none focus:border-heda-gold"
                 maxLength={60}
               />
               <button

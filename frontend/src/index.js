@@ -5,6 +5,7 @@ import "./index.css";
 import App from "./App";
 import Admin from "./Admin";
 import Login from "./Login";
+import Guest from "./Guest";
 import { AuthProvider, useAuth } from "./auth";
 import { CreditAlertProvider } from "./CreditAlert";
 import { Loader2 } from "lucide-react";
@@ -44,6 +45,7 @@ root.render(
               </Protected>
             }
           />
+          <Route path="/try/:code" element={<Guest />} />
           <Route
             path="/admin"
             element={

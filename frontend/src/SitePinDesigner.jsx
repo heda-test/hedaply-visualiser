@@ -85,7 +85,7 @@ export default function SitePinDesigner({
               setOpenPinId(null);
               setZoomOpen(false);
             }}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-heda-ink shadow-lg hover:bg-heda-cream"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-heda-paper text-heda-ink shadow-lg hover:bg-heda-cream"
             title="Close fullscreen"
           >
             <X size={16} strokeWidth={2.4} />
@@ -229,7 +229,7 @@ export default function SitePinDesigner({
               ev.stopPropagation();
               setZoomOpen(true);
             }}
-            className="absolute right-2 top-2 z-20 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-heda-ink shadow hover:bg-white"
+            className="absolute right-2 top-2 z-20 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-heda-ink shadow hover:bg-heda-paper"
             title="Open fullscreen — pin from a bigger view"
           >
             <Maximize2 size={11} strokeWidth={2.4} />
@@ -287,7 +287,7 @@ export default function SitePinDesigner({
               {hasHints && !isOpen && (
                 <span
                   data-testid={`pin-hint-dot-${p.id}`}
-                  className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-white ring-1 ring-heda-gold"
+                  className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-heda-paper ring-1 ring-heda-gold"
                   title="Pin has design hints"
                 />
               )}
@@ -297,7 +297,7 @@ export default function SitePinDesigner({
                 <button
                   type="button"
                   onClick={(ev) => handleRemove(p.id, ev)}
-                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-white text-heda-ink shadow ring-1 ring-heda-line hover:bg-heda-cream"
+                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-heda-paper text-heda-ink shadow ring-1 ring-heda-line hover:bg-heda-cream"
                   title="Remove pin"
                 >
                   <X size={10} strokeWidth={2.6} />
