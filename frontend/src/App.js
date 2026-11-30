@@ -284,12 +284,12 @@ function runRender(body, { onSlow } = {}) {
 function Header({ user, onLogout, guest }) {
   return (
     <header data-testid="app-header" className="w-full pt-4 pb-4 md:pt-10 md:pb-7">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 md:px-8">
-        <div className="flex flex-1 items-center justify-center gap-4 sm:gap-6">
+      <div className="relative mx-auto flex min-h-[36px] max-w-6xl items-center justify-center gap-4 px-4 sm:justify-between md:px-8">
+        <div className="flex items-center justify-center gap-4 sm:flex-1 sm:gap-6">
           <img
             src="/venio-logo.png"
             alt="Venio"
-            className="h-10 w-auto sm:h-12 md:h-14"
+            className="h-7 w-auto sm:h-11 md:h-14"
             data-testid="venio-logo"
           />
           <div className="hidden h-12 w-px bg-heda-line sm:block md:h-14" />
@@ -302,10 +302,11 @@ function Header({ user, onLogout, guest }) {
             </p>
           </div>
         </div>
+        <div className="absolute right-4 top-1/2 -translate-y-1/2 sm:static sm:translate-y-0">
         {guest ? (
           <div
             data-testid="guest-remaining"
-            className="shrink-0 rounded-full bg-heda-olive-tint px-3 py-1.5 text-[12px] font-semibold text-heda-olive-dark"
+            className="shrink-0 rounded-full bg-heda-olive-tint px-2.5 py-1 text-[11px] font-semibold text-heda-olive-dark sm:px-3 sm:py-1.5 sm:text-[12px]"
           >
             {guest.remaining} of {guest.limit} left
           </div>
@@ -314,7 +315,7 @@ function Header({ user, onLogout, guest }) {
           <Link
             to="/admin"
             data-testid="open-gallery"
-            className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12.5px] font-medium text-heda-ink shadow-sm transition hover:border-heda-gold hover:text-heda-gold"
+            className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-2.5 py-1.5 text-[12.5px] font-medium text-heda-ink shadow-sm transition hover:border-heda-gold hover:text-heda-gold sm:px-3"
             title="Open gallery"
           >
             <LayoutGrid size={13} />
@@ -323,7 +324,7 @@ function Header({ user, onLogout, guest }) {
           <button
             data-testid="logout-btn"
             onClick={onLogout}
-            className="inline-flex items-center gap-1.5 rounded-full bg-heda-ink px-3 py-1.5 text-[12.5px] font-medium text-white transition hover:bg-black"
+            className="inline-flex items-center gap-1.5 rounded-full bg-heda-ink px-2.5 py-1.5 text-[12.5px] font-medium text-white transition hover:bg-black sm:px-3"
             title={user ? `Logout (${user.name})` : "Logout"}
           >
             <LogOut size={13} />
@@ -331,12 +332,13 @@ function Header({ user, onLogout, guest }) {
           </button>
         </div>
         )}
+        </div>
       </div>
-      <div className="mt-3 text-center sm:hidden">
-        <h1 className="font-display text-[22px] font-bold tracking-tight text-heda-ink">
+      <div className="mt-2.5 text-center sm:hidden">
+        <h1 className="font-display text-[19px] font-bold tracking-tight text-heda-ink">
           Interior Visualizer
         </h1>
-        <p className="mt-0.5 text-[12px] text-heda-mute">
+        <p className="mt-0.5 text-[11.5px] text-heda-mute">
           Create stunning designs with your products
         </p>
       </div>
@@ -402,7 +404,7 @@ function SiteSample({ site, onSet, onClear, onOpenCamera }) {
   return (
     <div data-testid="site-sample" className="mb-6">
       {site ? (
-        <div className="flex items-center gap-3 rounded-2xl border-2 border-heda-gold bg-heda-gold-tint p-2.5">
+        <div className="flex items-center gap-3 rounded-2xl border border-heda-line bg-heda-paper p-2.5">
           <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-heda-cream">
             <img src={site} alt="Site" className="h-full w-full object-cover" />
           </div>
@@ -423,23 +425,22 @@ function SiteSample({ site, onSet, onClear, onOpenCamera }) {
           </button>
         </div>
       ) : (
-        <div className="rounded-2xl border-2 border-dashed border-heda-gold/60 bg-heda-gold-tint/60 p-4">
+        <div className="rounded-2xl border border-heda-line/80 px-3.5 py-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-heda-gold text-white">
-              <Camera size={18} />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-heda-cream text-heda-mute">
+              <Camera size={15} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[14px] font-semibold text-heda-ink">See it in your own room <span className="font-normal text-heda-mute">(optional)</span></div>
+              <div className="text-[13px] font-medium text-heda-ink">See it in your own room <span className="font-normal text-heda-mute">(optional)</span></div>
               <div className="mt-0.5 text-[11.5px] leading-snug text-heda-mute">
-                Take a photo of the real site — a half-done room, a bare wall, open carcasses — and
-                we&apos;ll finish it with your chosen materials.
+                Add a photo of the real site and we&apos;ll finish it with your materials.
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   data-testid="site-add-camera"
                   onClick={onOpenCamera}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-heda-ink px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-black"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12px] font-medium text-heda-ink hover:border-heda-gold"
                 >
                   <Camera size={13} /> Photograph the site
                 </button>
@@ -447,7 +448,7 @@ function SiteSample({ site, onSet, onClear, onOpenCamera }) {
                   type="button"
                   data-testid="site-add-upload"
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3.5 py-1.5 text-[12px] font-medium text-heda-ink hover:border-heda-gold"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-3 py-1.5 text-[12px] font-medium text-heda-ink hover:border-heda-gold"
                 >
                   <ImageIcon size={13} /> Upload site photo
                 </button>

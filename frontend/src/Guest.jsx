@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import App from "./App";
 import { setGuestToken } from "./auth";
 
@@ -31,7 +31,7 @@ function getDeviceId() {
 function Shell({ children }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-heda-cream px-5 py-10">
-      <img src="/venio-logo.png" alt="Venio" className="mb-8 h-11 w-auto" />
+      <img src="/venio-logo.png" alt="Venio" className="mb-8 h-9 w-auto" />
       <div className="w-full max-w-sm rounded-3xl bg-heda-paper p-6 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.2)] ring-1 ring-heda-line/70">
         {children}
       </div>
@@ -158,14 +158,6 @@ export default function Guest() {
   if (phase === "welcome") {
     return (
       <Shell>
-        <div className="mb-1 flex items-center gap-2">
-          <Sparkles size={18} className="text-heda-gold" />
-          <h1 className="font-display text-[20px] font-bold text-heda-ink">See your materials in a real room</h1>
-        </div>
-        <p className="mb-5 text-[13px] leading-snug text-heda-mute">
-          {event?.name ? `${event.name} · ` : ""}Photograph the samples you like and get a designer render in about a
-          minute. You get {event?.per_person_limit} free render{event?.per_person_limit === 1 ? "" : "s"}.
-        </p>
         <form onSubmit={start} className="space-y-3">
           {event?.collect_contact && (
             <>
@@ -195,11 +187,8 @@ export default function Guest() {
             disabled={busy}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-heda-gold px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm hover:bg-heda-gold-soft disabled:opacity-50"
           >
-            {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Start designing
+            {busy && <Loader2 size={16} className="animate-spin" />} Start designing
           </button>
-          {event?.collect_contact && (
-            <p className="text-center text-[11px] text-heda-mute">We'll only use your number to follow up about your design.</p>
-          )}
         </form>
       </Shell>
     );
