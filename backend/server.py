@@ -318,6 +318,7 @@ def annotate_site_with_pins(site_base64: str, pins) -> tuple:
         img_bytes = base64.b64decode(site_base64)
         im = Image.open(BytesIO(img_bytes)).convert("RGB")
         w, h = im.size
+        orig_size = (w, h)
 
         if not pins:
             out = BytesIO()
@@ -325,7 +326,14 @@ def annotate_site_with_pins(site_base64: str, pins) -> tuple:
             out.seek(0)
             return base64.b64encode(out.read()).decode("utf-8"), (w, h)
 
-        from PIL import ImageDraw, ImageFont
+        from PIL import ImageDraw, ImageFont, ImageOps
+        # Make the reference look like a MAP, not a photo to copy: washed-out
+        # greyscale and smaller. The coloured pins then stand out as diagram
+        # marks, and the model is far less likely to paint them into the render.
+        grey = ImageOps.grayscale(im).convert("RGB")
+        im = Image.blend(grey, Image.new("RGB", im.size, (255, 255, 255)), 0.35)
+        im.thumbnail((768, 768))
+        w, h = im.size
         draw = ImageDraw.Draw(im, "RGBA")
 
         # Pin radius scales with image size AND with pin density. With 1-4 pins
@@ -375,7 +383,7 @@ def annotate_site_with_pins(site_base64: str, pins) -> tuple:
         out = BytesIO()
         im.save(out, format="JPEG", quality=92)
         out.seek(0)
-        return base64.b64encode(out.read()).decode("utf-8"), (w, h)
+        return base64.b64encode(out.read()).decode("utf-8"), orig_size
     except Exception as e:
         logger.error(f"site annotation error: {e}")
         return site_base64, (None, None)
@@ -1150,7 +1158,7 @@ def build_prompt(
 
 ⛔ HARD RULES (most common failures):
 
-#1 NEVER COPY MARKERS: Image #1 = CLEAN site (RENDER THIS). Image #2 = annotated site with A/B/C/D circles (POSITION REFERENCE ONLY). Output looks like Image #1 with materials applied — never like Image #2. Zero coloured circles or letters in the final render.
+#1 NEVER COPY MARKERS: Image #1 = CLEAN site in full colour (RENDER THIS). Image #2 = a washed-out grey MAP of the same room with lettered circles (POSITION REFERENCE ONLY — it is a diagram, not part of the room). Output looks like Image #1 with materials applied — never like Image #2. The circles and letters do not exist in the real room: the surfaces under them must be rendered as clean, continuous material with no circle, dot, badge, letter or label anywhere.
 
 #2 ADD SHUTTERS FIRST: Pinned surfaces are usually OPEN carcasses. Do NOT paint material INSIDE the void. First imagine + render the missing shutter / drawer front / cabinet door / panel closing the carcass flush, THEN apply material to that closed face. Output = closed, finished fixtures.
 
@@ -2095,6 +2103,11 @@ async def _run_generate_job(request: GenerateRequest, current: dict, render_id: 
                 f"You are given the site photo(s) followed by {n} material sample image(s) in the order described above. "
                 "Output MUST match the site photo's composition exactly. Apply materials only where described."
             )
+            if pins_list:
+                tail += (
+                    " FINAL RULE: the lettered pin circles from the grey reference map are instructions only — "
+                    "they must NOT appear in the output. No red/coloured circles, dots, letters (A, B, C, D) or labels anywhere in the image."
+                )
         else:
             system_msg = cfg['blocks']['system_scene']
             tail = (
