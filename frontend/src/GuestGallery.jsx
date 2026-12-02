@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { authHeaders } from "./auth";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const API = `${(process.env.REACT_APP_BACKEND_URL || "").replace(/\/+$/, "")}/api`;
 
 /**
  * "My designs" for QR guests — only their own renders (the server filters by
