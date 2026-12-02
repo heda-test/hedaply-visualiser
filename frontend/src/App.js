@@ -1393,7 +1393,7 @@ export default function App({ guest = null, onGuestRefresh }) {
             role: p.role || "accent",
             scale_type: p.scale_type || "cutout",
           })),
-          styles: selectedStyles,
+          styles: siteImage ? [] : selectedStyles,
           site_image_base64: siteImage || undefined,
           site_pins: siteImage && sitePins.length > 0 ? sitePins : undefined,
           idempotency_key: newIdemKey(),
@@ -1503,9 +1503,16 @@ export default function App({ guest = null, onGuestRefresh }) {
             <div className="hairline mb-5" />
 
             <div className="mb-3 text-[14px] text-heda-ink/90">
-              {siteImage ? "What are you designing in this room?" : "Choose a scene"}
+              Choose a scene
+              {siteImage && <span className="text-heda-mute"> (not needed with a site photo)</span>}
             </div>
-            <SceneGrid scenes={scenes} value={sceneId} onChange={setSceneId} />
+            <fieldset
+              disabled={!!siteImage}
+              data-testid="scene-fieldset"
+              className={siteImage ? "pointer-events-none select-none opacity-40" : ""}
+            >
+              <SceneGrid scenes={scenes} value={sceneId} onChange={setSceneId} />
+            </fieldset>
 
             <div className="mt-6">
               <SiteSample
@@ -1543,9 +1550,17 @@ export default function App({ guest = null, onGuestRefresh }) {
             <div className="mt-7">
               <div className="mb-3 text-[14px] text-heda-ink/90">
                 Design Style{" "}
-                <span className="text-heda-mute">(optional — pick one)</span>
+                <span className="text-heda-mute">
+                  {siteImage ? "(not needed with a site photo)" : "(optional — pick one)"}
+                </span>
               </div>
-              <StyleGrid styles={styleOptions} selected={selectedStyles} onToggle={toggleStyle} />
+              <fieldset
+                disabled={!!siteImage}
+                data-testid="style-fieldset"
+                className={siteImage ? "pointer-events-none select-none opacity-40" : ""}
+              >
+                <StyleGrid styles={styleOptions} selected={selectedStyles} onToggle={toggleStyle} />
+              </fieldset>
             </div>
 
             {error && (
