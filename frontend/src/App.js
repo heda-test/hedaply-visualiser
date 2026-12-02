@@ -38,6 +38,7 @@ import { Link } from "react-router-dom";
 import "./App.css";
 import { resilientFetch } from "./lib/resilientFetch";
 import SitePinDesigner, { LETTER_COLORS } from "./SitePinDesigner";
+import GuestGallery from "./GuestGallery";
 import Lightbox from "./Lightbox";
 import FeedbackWidget from "./FeedbackWidget";
 import { useAuth, authHeaders } from "./auth";
@@ -281,10 +282,22 @@ function runRender(body, { onSlow } = {}) {
 }
 
 /* ----------------------------- HEADER ----------------------------- */
-function Header({ user, onLogout, guest }) {
+function Header({ user, onLogout, guest, onOpenGuestGallery }) {
   return (
     <header data-testid="app-header" className="w-full pt-4 pb-4 md:pt-10 md:pb-7">
       <div className="relative mx-auto flex min-h-[36px] max-w-6xl items-center justify-center gap-4 px-4 sm:justify-between md:px-8">
+        {guest && (
+          <button
+            type="button"
+            data-testid="guest-gallery-btn"
+            onClick={onOpenGuestGallery}
+            className="absolute left-4 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-heda-line bg-heda-paper px-2.5 py-1.5 text-[12px] font-medium text-heda-ink shadow-sm transition hover:border-heda-gold sm:static sm:order-last sm:translate-y-0 sm:px-3 sm:text-[12.5px]"
+            title="My designs"
+          >
+            <LayoutGrid size={13} />
+            <span className="hidden sm:inline">My designs</span>
+          </button>
+        )}
         <div className="flex items-center justify-center gap-4 sm:flex-1 sm:gap-6">
           <img
             src="/venio-logo.png"
@@ -1245,6 +1258,7 @@ export default function App({ guest = null, onGuestRefresh }) {
   const [error, setError] = useState("");
   const [showLightbox, setShowLightbox] = useState(false);
   const [imageId, setImageId] = useState(null);
+  const [guestGalleryOpen, setGuestGalleryOpen] = useState(false);
   const [recovering, setRecovering] = useState(false);
   const [recoveryMsg, setRecoveryMsg] = useState(0);
   // Whether the current `error` is worth offering "Check Gallery" for
@@ -1445,8 +1459,8 @@ export default function App({ guest = null, onGuestRefresh }) {
         throw new Error("Network hiccup. Please check your connection and try again.");
       }
       if (res.status === 401) {
-        logout();
-        throw new Error("Session expired. Please sign in again.");
+        if (!guest) logout();
+        throw new Error(guest ? "Your visitor pass has expired. Please scan the QR again." : "Session expired. Please sign in again.");
       }
       if (res.status === 402) triggerCreditAlert();
       const data = await res.json().catch(() => ({}));
@@ -1456,9 +1470,10 @@ export default function App({ guest = null, onGuestRefresh }) {
       setImage(data.image);
       setImageId(data.id || null);
       clearCreditAlert();
+      if (guest && onGuestRefresh) onGuestRefresh();
       return data.image;
     },
-    [image, imageId, sceneId, logout, triggerCreditAlert, clearCreditAlert]
+    [image, imageId, sceneId, logout, triggerCreditAlert, clearCreditAlert, guest, onGuestRefresh]
   );
 
 
@@ -1471,7 +1486,7 @@ export default function App({ guest = null, onGuestRefresh }) {
 
   return (
     <div className="min-h-screen bg-heda-cream text-heda-ink">
-      <Header user={user} onLogout={logout} guest={guest} />
+      <Header user={user} onLogout={logout} guest={guest} onOpenGuestGallery={() => setGuestGalleryOpen(true)} />
       <RetryToast />
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-10 md:px-8 md:pb-14">
@@ -1569,7 +1584,16 @@ export default function App({ guest = null, onGuestRefresh }) {
                 className="mt-5 flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] text-red-700"
               >
                 <span>{error}</span>
-                {errorIsRecoverable && (
+                {errorIsRecoverable && guest && (
+                  <button
+                    type="button"
+                    onClick={() => setGuestGalleryOpen(true)}
+                    className="self-start rounded-full border border-red-300 bg-heda-paper px-3 py-1 text-[12px] font-semibold text-red-700 transition-colors hover:bg-red-100"
+                  >
+                    Check My designs — your render may have landed there
+                  </button>
+                )}
+                {errorIsRecoverable && !guest && (
                   <Link
                     to="/admin"
                     data-testid="error-check-gallery-btn"
@@ -1680,9 +1704,22 @@ export default function App({ guest = null, onGuestRefresh }) {
         caption="Venio · Tap outside or press Esc to close"
         onClose={() => setShowLightbox(false)}
         onDownload={handleDownload}
-        onEdit={guest ? undefined : handleEdit}
+        onEdit={handleEdit}
         renderId={imageId}
       />
+
+      {guest && (
+        <GuestGallery
+          open={guestGalleryOpen}
+          onClose={() => setGuestGalleryOpen(false)}
+          onPick={(r) => {
+            setImage(r.image);
+            setImageId(r.id);
+            setGuestGalleryOpen(false);
+            setShowLightbox(true);
+          }}
+        />
+      )}
     </div>
   );
 }

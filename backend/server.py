@@ -1581,7 +1581,7 @@ _transcribe_model_ok: Optional[str] = None
 @api_router.post("/transcribe")
 async def transcribe_voice_note(
     audio: UploadFile = File(...),
-    current: dict = Depends(get_current_user),
+    current: dict = Depends(get_actor),
 ):
     """Transcribe a short staff voice note (any Indian language / Hinglish)
     into text for the Edit box. Uses the same GEMINI_API_KEY as renders."""
@@ -2276,7 +2276,11 @@ async def system_health(current: dict = Depends(get_current_user)):
 # EDIT (Lightbox) — Flash first, Pro only if Flash errors out quickly
 # ═══════════════════════════════════════════════════════════════════════════
 @api_router.post("/edit")
-async def edit_image(payload: EditImageRequest, current: dict = Depends(get_current_user)):
+async def edit_image(payload: EditImageRequest, current: dict = Depends(get_actor)):
+    is_guest = current.get("role") == "guest"
+    if is_guest:
+        # An edit is a full AI image call, so it uses one of the guest's renders.
+        await _enforce_caps(current)
     instruction = (payload.instruction or "").strip()
     if not instruction:
         raise HTTPException(status_code=400, detail="Edit instruction required")
@@ -2361,6 +2365,7 @@ Think like a retoucher applying one targeted brush, not a designer redoing the r
             "edit_instruction": instruction[:500],
             "is_edit": True,
             "pinned": False,
+            **({"event_id": current["event_id"], "is_guest": True} if is_guest else {}),
         })
     except Exception as e:  # noqa: BLE001
         logger.error(f"Failed to persist edit render: {e}")
@@ -2719,7 +2724,7 @@ async def patch_render_caps(payload: RenderCapsUpdate, owner: dict = Depends(req
 # ---------------------------------------------------------------------------
 @api_router.get("/renders")
 async def list_renders(
-    current: dict = Depends(get_current_user),
+    current: dict = Depends(get_actor),
     limit: int = 24,
     skip: int = 0,
     since: Optional[str] = None,
@@ -2795,7 +2800,7 @@ async def list_renders(
 
 
 @api_router.get("/renders/{render_id}")
-async def get_render(render_id: str, current: dict = Depends(get_current_user)):
+async def get_render(render_id: str, current: dict = Depends(get_actor)):
     doc = await db.renders.find_one({"_id": render_id})
     if not doc:
         raise HTTPException(status_code=404, detail="Render not found")
